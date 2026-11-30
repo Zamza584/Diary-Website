@@ -76,7 +76,7 @@ else
                             <span>/ @notebook?.TotalPages</span>
                         </div>
                         <label for="date" class="visually-hidden">Page date</label>
-                        <div class="journal-date-input-container">
+                        <div class="journal-date-input-container" data-tooltip="Date : Edit date">
                             <input @key="dateHighlightSequence" type="date"
                                    class="journal-date @(dateHighlightSequence > 0 ? "date-highlight" : "")" id="date"
                                    aria-label="Edit page date"
@@ -97,22 +97,34 @@ else
 
                     <div class="text-options">
                         <div class="italic" role="button" tabindex="0" aria-label="Italic"
+                             data-tooltip="I : Italic"
                              @onmousedown:preventDefault="true" @onclick="ApplyItalic">
                             <p>I</p>
                         </div>
-                        <div class="bold" role="button" tabindex="0" aria-label="Bold" @onmousedown:preventDefault="true"
+                        <div class="bold" role="button" tabindex="0" aria-label="Bold"
+                             data-tooltip="B : Bold" @onmousedown:preventDefault="true"
                              @onclick="ApplyBold">
                             <p>B</p>
                         </div>
                         <div class="underline" role="button" tabindex="0" aria-label="Underline"
+                             data-tooltip="U : Underline"
                              @onmousedown:preventDefault="true" @onclick="ApplyUnderline">
                             <p>U</p>
                         </div>
                         <div class="title" role="button" tabindex="0" aria-label="Title" @onmousedown:preventDefault="true"
+                             data-tooltip="T : Title"
                              @onclick="ApplyTitle">
                             <p>T</p>
                         </div>
+                        <button class="speech-toggle" type="button" aria-label="Start dictation"
+                                data-tooltip="Microphone : Dictation" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="2" width="6" height="12" rx="3" />
+                                <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
+                            </svg>
+                        </button>
                     </div>
+                    <span class="speech-status" role="status" aria-live="polite"></span>
                 </div>
 
                 <div class="page-actions">
@@ -225,6 +237,7 @@ else
     private bool isSaving;
     private bool isSaved;
     private bool hasManualSave;
+    private int savedResetSequence;
     private string? currentUserEmail;
     private bool hasLoadedAnonymousBrowserStorage;
     private bool editorContentNeedsSync = true;
@@ -802,6 +815,13 @@ else
     public async Task HandleManualSave()
     {
         hasManualSave = true;
+        if (isSaved)
+        {
+            isSaved = false;
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield();
+        }
+
         await SaveNote();
     }
 
@@ -828,6 +848,13 @@ else
                 if (notebook.CurrentPage < 1)
                 {
                     notebook.CurrentPage = 1;
+                }
+
+                if (showSaveStatus && hasManualSave)
+                {
+                    isSaved = true;
+                    await InvokeAsync(StateHasChanged);
+                    _ = TriggerSavedResetAsync();
                 }
                 return;
             }
@@ -895,7 +922,13 @@ else
 
     private async Task TriggerSavedResetAsync()
     {
+        var resetSequence = ++savedResetSequence;
         await Task.Delay(1200);
+        if (resetSequence != savedResetSequence)
+        {
+            return;
+        }
+
         isSaved = false;
         await InvokeAsync(StateHasChanged);
     }

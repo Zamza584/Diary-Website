@@ -91,6 +91,93 @@
   font-family: "Inria Serif", serif;
 }
 
+.auth-page.login-page,
+.auth-page.register-page {
+  background-color: #fff;
+  background-image: none;
+  font-family: Arial, sans-serif;
+}
+
+.auth-page.login-page .auth-header h1,
+.auth-page.register-page .auth-header h1 {
+  font-family: inherit;
+}
+
+.auth-page.login-page .auth-card,
+.auth-page.register-page .auth-card {
+  background: #fff;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.contact-page .auth-card,
+.suggestions-page .auth-card,
+.donate-page .auth-card,
+.about-page .auth-card {
+  border-color: var(--auth-card-border);
+  box-shadow: 0 16px 40px rgba(26, 41, 63, 0.08);
+}
+
+.contact-page .auth-shell,
+.suggestions-page .auth-shell,
+.donate-page .auth-shell,
+.about-page .auth-shell {
+  width: min(100%, 850px);
+}
+
+.contact-email {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--auth-input-border);
+  border-radius: 12px;
+  background: var(--auth-input-bg);
+  color: var(--auth-text);
+  line-height: 1.5;
+}
+
+.auth-note {
+  margin: 12px 0 18px;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--auth-accent);
+  border-radius: 8px;
+  background: var(--auth-accent-soft);
+  color: var(--auth-text-soft);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.suggestions-page textarea.auth-input {
+  box-sizing: border-box;
+  min-height: 180px;
+  resize: vertical;
+}
+
+.contact-safety {
+  margin: 0;
+  color: var(--auth-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.contact-safety a,
+.contact-legal-links a {
+  color: var(--auth-accent-strong);
+  text-underline-offset: 0.15em;
+}
+
+.contact-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--auth-card-border);
+  font-size: 0.82rem;
+}
+
 .auth-shell {
   width: min(100%, 440px);
 }
@@ -453,6 +540,10 @@
 
 .auth-consent {
   margin: 0.2rem 0;
+}
+
+.auth-page.register-page .auth-consent + .auth-consent {
+  margin-top: -12px;
 }
 
 .profile-success {

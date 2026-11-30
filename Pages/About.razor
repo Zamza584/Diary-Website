@@ -7,71 +7,68 @@
              Description="Meet Comfidiario: a calm, private journal for making room for your thoughts, one page at a time."
              CanonicalPath="/about" />
 
-<main class="about-page">
-    <div class="about-orb about-orb-one" aria-hidden="true"></div>
-    <div class="about-orb about-orb-two" aria-hidden="true"></div>
-
-    <section class="about-hero" aria-labelledby="about-title">
-        <div class="about-hero-copy">
-            <p class="about-eyebrow"><span aria-hidden="true">✦</span> A little room for you</p>
-            <h1 id="about-title">Comfidiario</h1>
-            <p class="about-tagline">Your thoughts deserve a softer place to land.</p>
+<main class="auth-page login-page about-page">
+    <div class="auth-shell">
+        <article class="auth-card about-card" aria-labelledby="about-title">
+            <header class="auth-header">
+                <span class="auth-kicker">A little room for you</span>
+                <h1 id="about-title">Comfidiario</h1>
+                <p class="about-tagline">Your thoughts deserve a softer place to land.</p>
+            </header>
             <p class="about-intro">
                 Life can be loud. Comfidiario is a quiet corner to pause, untangle what is on your mind,
                 and keep the moments you do not want to lose. No perfect words required. Just you, and a fresh page.
             </p>
             <div class="about-hero-actions">
-                <a class="about-button primary" href="/">Open your diary <span aria-hidden="true">→</span></a>
-                <a class="about-button secondary" href="/register">Make it yours</a>
+                <a class="auth-button auth-button-primary" href="/">Open your diary</a>
+                <a class="auth-button auth-button-secondary" href="/register">Make it yours</a>
             </div>
-        </div>
-        <img class="about-hero-art" src="/celestial-quill-journal.png"
-             alt="An open journal and crimson quill beneath a starry sky" width="768" height="768" />
-        <div class="about-scroll-cue" aria-hidden="true"><span></span> Take a little look</div>
-    </section>
+            <img class="about-hero-art" src="/celestial-quill-journal.png"
+                 alt="An open journal and crimson quill beneath a starry sky" width="768" height="768" />
 
-    <section class="about-story" aria-labelledby="about-story-title">
-        <div class="about-section-heading">
-            <p class="about-eyebrow">Small pages. Big exhale.</p>
-            <h2 id="about-story-title">A diary that meets you where you are.</h2>
-        </div>
-        <div class="about-feature-grid">
-            <article class="about-feature-card">
-                <span class="about-feature-icon" aria-hidden="true">☁</span>
-                <h3>Let it out</h3>
-                <p>Write a sentence, a whole story, or whatever today needs. Your pages are ready whenever you are.</p>
-            </article>
-            <article class="about-feature-card">
-                <span class="about-feature-icon" aria-hidden="true">⌁</span>
-                <h3>Make it feel like yours</h3>
-                <p>Choose Classic, Living Room, Study, or Bedroom to give your diary the mood that fits your moment.</p>
-            </article>
-            <article class="about-feature-card">
-                <span class="about-feature-icon" aria-hidden="true">✧</span>
-                <h3>Keep the little things</h3>
-                <p>Move through pages, add dates, and come back to your thoughts when you feel like looking back.</p>
-            </article>
-        </div>
-    </section>
+            <section class="about-story" aria-labelledby="about-story-title">
+                <div class="about-section-heading">
+                    <span class="auth-kicker">Small pages. Big exhale.</span>
+                    <h2 id="about-story-title">A diary that meets you where you are.</h2>
+                </div>
+                <div class="about-feature-grid">
+                    <article class="about-feature-card">
+                        <span class="about-feature-icon" aria-hidden="true">☁</span>
+                        <h3>Let it out</h3>
+                        <p>Write a sentence, a whole story, or whatever today needs. Your pages are ready whenever you are.</p>
+                    </article>
+                    <article class="about-feature-card">
+                        <span class="about-feature-icon" aria-hidden="true">⌁</span>
+                        <h3>Make it feel like yours</h3>
+                        <p>Choose Classic, Living Room, Study, or Bedroom to give your diary the mood that fits your moment.</p>
+                    </article>
+                    <article class="about-feature-card">
+                        <span class="about-feature-icon" aria-hidden="true">✧</span>
+                        <h3>Keep the little things</h3>
+                        <p>Move through pages, add dates, and come back to your thoughts when you feel like looking back.</p>
+                    </article>
+                </div>
+            </section>
 
 
-    <section class="about-privacy" aria-labelledby="about-privacy-title">
-        <div class="about-privacy-mark" aria-hidden="true">♡</div>
-        <div>
-            <p class="about-eyebrow">A note on privacy</p>
-            <h2 id="about-privacy-title">Your inner world is yours.</h2>
-            <p>
-                For signed-in journals, note text and journal titles are encrypted before they are stored
-                in the database. Your writing is personal; it should be treated that way.
-            </p>
-        </div>
-    </section>
+            <section class="about-privacy auth-note" aria-labelledby="about-privacy-title">
+                <span class="auth-kicker">A note on privacy</span>
+                <h2 id="about-privacy-title">Your inner world is yours.</h2>
+                <p>
+                    For signed-in journals, note text and journal titles are encrypted before they are stored
+                    in the database. Your writing is personal; it should be treated that way.
+                </p>
+            </section>
 
-    <footer class="about-footer">
-        <p>Thanks for making a little space for yourself.</p>
-        <a class="about-donate-link" href="/donate">Support Comfidiario <span aria-hidden="true">↗</span></a>
-        <small>Online donations are not available yet · For now, keep writing.</small>
-    </footer>
+            <footer class="about-footer">
+                <p>Thanks for making a little space for yourself.</p>
+                <a class="auth-button auth-button-secondary about-donate-link" href="/donate">
+                    Support Comfidiario
+                </a>
+                <small>Online donations are not available yet · For now, keep writing.</small>
+            </footer>
+        </article>
+    </div>
 </main>
 
 @code {

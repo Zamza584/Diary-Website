@@ -237,7 +237,7 @@
     overflow: hidden;
     border: 1px solid rgb(79 43 43 / 12%);
     border-radius: 7px;
-    background: #9d7272;
+    background: #b88e8e;
     box-shadow: inset 5px 0 rgb(79 43 43 / 10%);
     transition: transform 160ms ease, box-shadow 160ms ease;
 }

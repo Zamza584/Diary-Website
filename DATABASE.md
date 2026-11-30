@@ -11,6 +11,39 @@ Host=localhost;Port=5432;Database=notekeeping;Username=notekeeping;Password=<you
 The application applies its EF Core migrations at startup. Ensure the PostgreSQL
 database and login exist before starting the app.
 
+## Deploy with Docker on Render
+
+The repository includes a multi-stage `Dockerfile` targeting .NET 10. In Render,
+create a **Web Service**, connect this repository, and select **Docker** as the
+runtime. Render will build the root `Dockerfile`; the container listens on
+Render's `PORT` (default `10000`).
+
+Add these environment variables in the Render service settings:
+
+| Variable | Value |
+| --- | --- |
+| `ConnectionStrings__DefaultConnection` | The Neon PostgreSQL connection string in Npgsql format |
+| `DataProtection__Azure__BlobUri` | HTTPS URI to the private Azure Blob used for the Data Protection key ring |
+| `DataProtection__Azure__TenantId` | Microsoft Entra tenant ID for the service principal |
+| `DataProtection__Azure__ClientId` | Application/client ID for the service principal |
+| `DataProtection__Azure__ClientSecret` | Service-principal client secret; mark/store it as a secret in Render |
+
+Render does not provide Azure managed identity. Create a dedicated service
+principal for this app and grant it **Storage Blob Data Contributor** on only
+the key container. Store the client secret only in Render's environment
+settings; do not put credentials in the Dockerfile, image, repository, or blob
+URI. The app still supports managed identity for Azure hosts when the service
+principal settings are not configured.
+
+The container runs as Production and applies PostgreSQL migrations at startup.
+The Docker ignore file excludes local Data Protection keys and local database
+files from the build context.
+
+If the Neon database already contains encrypted journal data, migrate and
+validate its existing Data Protection key ring before deploying. See the
+migration steps below; starting with a new, empty key ring will make existing
+encrypted journal text and titles unreadable.
+
 ## Import existing SQLite data
 
 Back up the SQLite database before importing. Set the PostgreSQL connection
@@ -37,12 +70,14 @@ decryptable.
 
 In production, configure `DataProtection__Azure__BlobUri` with an HTTPS URI to
 a private Azure Blob that stores the key ring. The app requires this setting in
-Production instead of silently using an instance-local directory. Enable a
-system-assigned or user-assigned managed identity for the App Service and grant
-it the **Storage Blob Data Contributor** role scoped to the key container. Set
+Production instead of silently using an instance-local directory. For Azure
+App Service, use a system-assigned or user-assigned managed identity and grant
+it **Storage Blob Data Contributor** scoped to the key container. Set
 `DataProtection__Azure__ManagedIdentityClientId` only when using a
-user-assigned identity. Keep Azure Storage's encryption at rest enabled (the
-default) and limit all other identities' access to the key blob.
+user-assigned identity. For hosts without managed identity, such as Render,
+use the service-principal settings described above. Keep Azure Storage's
+encryption at rest enabled (the default) and limit all other identities'
+access to the key blob.
 
 For local development, the key ring remains in `App_Data\DataProtection-Keys`
 by default. Set `DataProtection:KeysPath` or `DataProtection__KeysPath` to use
@@ -61,7 +96,7 @@ leave temporary key-ring exports behind.
 The migration and validation commands are explicit and do not change the
 Production key-store selection. Sign in locally with `az login` using an
 identity that has **Storage Blob Data Contributor** access to the target
-container. Keep the Azure App Service `DataProtection__Azure__BlobUri` setting
+container. Keep the deployed service's `DataProtection__Azure__BlobUri` setting
 unset until both commands succeed. Run from the repository root:
 
 ```powershell
@@ -90,10 +125,10 @@ It reports counts only, does not print plaintext, and does not write database
 values. It fails if it cannot decrypt rows or does not find encrypted values
 for both titles and notes.
 
-Only after migration and validation succeed should you set the App Service
-`DataProtection__Azure__BlobUri` to the exact same blob URI and restart the
-Production app. Preserve a restricted backup of the original key directory and
-leave it untouched for rollback.
+Only after migration and validation succeed should you set the production
+service's `DataProtection__Azure__BlobUri` to the exact same blob URI and
+restart the app. Preserve a restricted backup of the original key directory
+and leave it untouched for rollback.
 
 Enable Azure Blob soft delete and blob versioning for the key container, and
 include its key blob in backups. Restrict restore and delete permissions. Test

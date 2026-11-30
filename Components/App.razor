@@ -46,6 +46,160 @@
                 );
             };
 
+            window.toggleJournalSpeechRecognition = (button) => {
+                const journalCard = button.closest('.journal-card');
+                const editor = journalCard?.querySelector('.journal-area');
+                const status = journalCard?.querySelector('.speech-status');
+                if (!editor || !status) return;
+
+                if (editor.classList.contains('first-page-font')) {
+                    status.textContent = 'Dictation is unavailable on the cover page. Go to another page to dictate.';
+                    return;
+                }
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SpeechRecognition) {
+                    status.textContent = 'Speech recognition is not supported by this browser. Try a current version of Chrome or Edge.';
+                    return;
+                }
+
+                const setListening = (listening) => {
+                    button.setAttribute('aria-pressed', String(listening));
+                    const label = listening ? 'Stop dictation' : 'Start dictation';
+                    button.setAttribute('aria-label', label);
+                };
+
+                let recognition = button.journalSpeechRecognition;
+                if (!recognition) {
+                    recognition = new SpeechRecognition();
+                    recognition.continuous = true;
+                    recognition.interimResults = false;
+                    recognition.lang = navigator.language || 'en-US';
+                    button.journalSpeechRecognition = recognition;
+
+                    let recognitionFailed = false;
+                    let stopOnEditorBlur = null;
+
+                    recognition.onstart = () => {
+                        recognitionFailed = false;
+                        setListening(true);
+                        status.textContent = 'Listening. Audio may be processed by your browser speech service.';
+                        stopOnEditorBlur = () => recognition.stop();
+                        editor.addEventListener('blur', stopOnEditorBlur, { once: true });
+                    };
+
+                    recognition.onresult = (event) => {
+                        const transcript = [];
+                        for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                            if (event.results[index].isFinal) {
+                                transcript.push(event.results[index][0].transcript);
+                            }
+                        }
+
+                        const spokenText = transcript.join(' ').trim();
+                        if (!spokenText || !editor.isConnected) return;
+
+                        const selection = window.getSelection();
+                        let range = document.createRange();
+                        if (selection && selection.rangeCount > 0 &&
+                            editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
+                            range = selection.getRangeAt(0).cloneRange();
+                        } else {
+                            range.selectNodeContents(editor);
+                            range.collapse(false);
+                        }
+
+                        range.deleteContents();
+                        range.collapse(true);
+
+                        const beforeRange = range.cloneRange();
+                        beforeRange.selectNodeContents(editor);
+                        beforeRange.setEnd(range.startContainer, range.startOffset);
+                        const beforeText = beforeRange.toString();
+
+                        const afterRange = range.cloneRange();
+                        afterRange.selectNodeContents(editor);
+                        afterRange.setStart(range.startContainer, range.startOffset);
+                        const afterText = afterRange.toString();
+
+                        let textToInsert = spokenText;
+                        if (beforeText && !/\s$/.test(beforeText) && !/^[,.;:!?]/.test(textToInsert)) {
+                            textToInsert = ` ${textToInsert}`;
+                        }
+                        if (!afterText || !/^[\s,.;:!?]/.test(afterText)) {
+                            textToInsert += ' ';
+                        }
+
+                        const textNode = document.createTextNode(textToInsert);
+                        range.insertNode(textNode);
+                        range.setStartAfter(textNode);
+                        range.collapse(true);
+                        if (selection) {
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        }
+
+                        editor.focus();
+                        editor.dispatchEvent(new Event('input', { bubbles: true }));
+                    };
+
+                    recognition.onerror = (event) => {
+                        recognitionFailed = true;
+                        setListening(false);
+                        const errors = {
+                            'audio-capture': 'No microphone was found. Connect a microphone and try again.',
+                            'language-not-supported': 'Speech recognition does not support your browser language.',
+                            'network': 'The speech recognition service could not connect.',
+                            'no-speech': 'No speech was detected. Try again.',
+                            'not-allowed': 'Microphone access was denied. Allow microphone access in browser settings.',
+                            'service-not-allowed': 'The browser speech recognition service is unavailable.'
+                        };
+                        status.textContent = errors[event.error] || 'Speech recognition stopped because of an error.';
+                    };
+
+                    recognition.onend = () => {
+                        setListening(false);
+                        if (stopOnEditorBlur) {
+                            editor.removeEventListener('blur', stopOnEditorBlur);
+                            stopOnEditorBlur = null;
+                        }
+                        if (!recognitionFailed &&
+                            (status.textContent.startsWith('Listening') || status.textContent.startsWith('Stopping'))) {
+                            status.textContent = 'Dictation stopped.';
+                        }
+                    };
+                }
+
+                if (button.getAttribute('aria-pressed') === 'true') {
+                    status.textContent = 'Stopping dictation...';
+                    recognition.stop();
+                    return;
+                }
+
+                setListening(true);
+                status.textContent = 'Starting dictation. Audio may be processed by your browser speech service.';
+                try {
+                    recognition.start();
+                } catch (error) {
+                    setListening(false);
+                    status.textContent = 'Could not start dictation. Check microphone access and try again.';
+                    console.error('Could not start speech recognition.', error);
+                }
+            };
+
+            document.addEventListener('mousedown', (event) => {
+                if (event.target instanceof Element && event.target.closest('.speech-toggle')) {
+                    event.preventDefault();
+                }
+            });
+
+            document.addEventListener('click', (event) => {
+                if (event.target instanceof Element) {
+                    const button = event.target.closest('.speech-toggle');
+                    if (button) window.toggleJournalSpeechRecognition(button);
+                }
+            });
+
             window.getContentEditableHtml = (element) => {
                 if (!element) return '';
 

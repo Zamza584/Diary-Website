@@ -159,10 +159,33 @@ if (!string.IsNullOrWhiteSpace(dataProtectionBlobUri))
     TokenCredential credential;
     if (builder.Environment.IsProduction())
     {
-        var managedIdentityClientId = builder.Configuration["DataProtection:Azure:ManagedIdentityClientId"];
-        credential = string.IsNullOrWhiteSpace(managedIdentityClientId)
-            ? new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
-            : new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(managedIdentityClientId));
+        var tenantId = builder.Configuration["DataProtection:Azure:TenantId"];
+        var clientId = builder.Configuration["DataProtection:Azure:ClientId"];
+        var clientSecret = builder.Configuration["DataProtection:Azure:ClientSecret"];
+        var hasServicePrincipalSetting =
+            !string.IsNullOrWhiteSpace(tenantId) ||
+            !string.IsNullOrWhiteSpace(clientId) ||
+            !string.IsNullOrWhiteSpace(clientSecret);
+
+        if (hasServicePrincipalSetting)
+        {
+            if (string.IsNullOrWhiteSpace(tenantId) ||
+                string.IsNullOrWhiteSpace(clientId) ||
+                string.IsNullOrWhiteSpace(clientSecret))
+            {
+                throw new InvalidOperationException(
+                    "Configure all of DataProtection:Azure:TenantId, ClientId, and ClientSecret for service-principal authentication.");
+            }
+
+            credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+        }
+        else
+        {
+            var managedIdentityClientId = builder.Configuration["DataProtection:Azure:ManagedIdentityClientId"];
+            credential = string.IsNullOrWhiteSpace(managedIdentityClientId)
+                ? new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
+                : new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(managedIdentityClientId));
+        }
     }
     else
     {

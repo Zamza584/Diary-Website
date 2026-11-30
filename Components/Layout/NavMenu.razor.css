@@ -127,6 +127,11 @@
   font-size: 0.9rem;
 }
 
+.nav-profile-icon {
+  width: 42px;
+  height: 42px;
+}
+
 /* Active Link State */
 .nav-item ::deep a.active {
   background-color: rgba(88, 16, 16, 0.37);

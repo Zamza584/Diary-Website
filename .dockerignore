@@ -1,0 +1,16 @@
+.git/
+.vs/
+**/bin/
+**/obj/
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+appsettings.*.Secrets.json
+secrets*.json
+App_Data/DataProtection-Keys/
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite3
