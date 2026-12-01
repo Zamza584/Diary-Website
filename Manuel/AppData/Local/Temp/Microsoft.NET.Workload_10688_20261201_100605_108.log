@@ -1,0 +1,14 @@
+[2026-12-01 10:06:05.110] [000029C0] === Logging started ===
+[2026-12-01 10:06:05.119] [000029C0] Executing: "C:\Program Files\dotnet\dotnet.exe" build "C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\NoteKeeping.csproj" -consoleLoggerParameters:NoSummary;Verbosity=minimal --property:NuGetInteractive=true, PID: 10688, PPID: 13748
+[2026-12-01 10:06:05.121] [000029C0] IsElevated: False
+[2026-12-01 10:06:05.121] [000029C0] Is64BitProcess: True
+[2026-12-01 10:06:05.121] [000029C0] RebootPending: True
+[2026-12-01 10:06:05.121] [000029C0] ProcessorArchitecture: amd64
+[2026-12-01 10:06:05.121] [000029C0] HostArchitecture: x64
+[2026-12-01 10:06:05.121] [000029C0] SdkDirectory: 10.0.103
+[2026-12-01 10:06:05.121] [000029C0] VerifySignatures: False
+[2026-12-01 10:06:05.121] [000029C0] SDK feature band: 10.0.100
+[2026-12-01 10:06:15.008] [000029C0] Shutting down
+[2026-12-01 10:06:15.008] [000029C0] Shutdown completed.
+[2026-12-01 10:06:15.008] [000029C0] Restart required: False
+[2026-12-01 10:06:15.009] [000029C0] === Logging ended ===

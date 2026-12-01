@@ -44,14 +44,6 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "dependencies": {
-            "Azure.Extensions.AspNetCore.DataProtection.Blobs": {
-              "target": "Package",
-              "version": "[1.5.5, )"
-            },
-            "Azure.Identity": {
-              "target": "Package",
-              "version": "[1.21.0, )"
-            },
             "BCrypt.Net-Next": {
               "target": "Package",
               "version": "[4.0.3, )"
@@ -70,6 +62,10 @@
               "target": "Package",
               "version": "[10.0.11, )"
             },
+            "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[10.0.11, )"
+            },
             "Microsoft.Data.Sqlite": {
               "target": "Package",
               "version": "[10.0.11, )"
@@ -77,10 +73,6 @@
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
               "suppressParent": "All",
-              "target": "Package",
-              "version": "[10.0.11, )"
-            },
-            "Microsoft.Extensions.Logging.AzureAppServices": {
               "target": "Package",
               "version": "[10.0.11, )"
             },

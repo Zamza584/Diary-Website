@@ -1,13 +1,12 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.RateLimiting;
-using Azure.Core;
-using Azure.Extensions.AspNetCore.DataProtection.Blobs;
-using Azure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +46,7 @@ static ClaimsPrincipal CreateUserPrincipal(UserAccount user)
     return new ClaimsPrincipal(identity);
 }
 
-static DirectoryInfo GetDataProtectionKeyDirectory(
+static DirectoryInfo GetDevelopmentDataProtectionKeyDirectory(
     IConfiguration configuration,
     IWebHostEnvironment environment)
 {
@@ -67,10 +66,174 @@ static DirectoryInfo GetDataProtectionKeyDirectory(
     return new DirectoryInfo(keyDirectoryPath);
 }
 
+static (X509Certificate2? Active, X509Certificate2[] Previous) LoadDataProtectionCertificates(
+    IConfiguration configuration,
+    IWebHostEnvironment environment)
+{
+    var activeCertificate = LoadDataProtectionCertificate(
+        configuration.GetSection("DataProtection:Certificate"),
+        environment,
+        required: environment.IsProduction(),
+        requireCurrentValidity: true);
+    var previousCertificates = configuration
+        .GetSection("DataProtection:Certificate:Previous")
+        .GetChildren()
+        .OrderBy(section => section.Key, StringComparer.Ordinal)
+        .Select(section => LoadDataProtectionCertificate(
+            section,
+            environment,
+            required: true,
+            requireCurrentValidity: false)!)
+        .ToArray();
+
+    if (activeCertificate is null && previousCertificates.Length > 0)
+    {
+        throw new InvalidOperationException(
+            "Previous Data Protection certificates require an active DataProtection:Certificate configuration.");
+    }
+
+    var certificateThumbprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    if (activeCertificate is not null)
+    {
+        certificateThumbprints.Add(activeCertificate.Thumbprint);
+    }
+
+    foreach (var previousCertificate in previousCertificates)
+    {
+        if (!certificateThumbprints.Add(previousCertificate.Thumbprint))
+        {
+            throw new InvalidOperationException(
+                "A Data Protection certificate is configured more than once.");
+        }
+    }
+
+    return (activeCertificate, previousCertificates);
+}
+
+static X509Certificate2? LoadDataProtectionCertificate(
+    IConfigurationSection certificateConfiguration,
+    IWebHostEnvironment environment,
+    bool required,
+    bool requireCurrentValidity)
+{
+    var certificateBase64 = certificateConfiguration["Base64"];
+    var certificatePath = certificateConfiguration["Path"];
+    var certificatePassword = certificateConfiguration["Password"];
+    var hasBase64 = !string.IsNullOrWhiteSpace(certificateBase64);
+    var hasPath = !string.IsNullOrWhiteSpace(certificatePath);
+
+    if (hasBase64 && hasPath)
+    {
+        throw new InvalidOperationException(
+            $"Configure only one of {certificateConfiguration.Path}:Base64 or {certificateConfiguration.Path}:Path.");
+    }
+
+    if (!hasBase64 && !hasPath)
+    {
+        if (required)
+        {
+            throw new InvalidOperationException(
+                $"{certificateConfiguration.Path} requires an RSA PFX configured with Base64 or Path, and Password.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(certificatePassword))
+        {
+            throw new InvalidOperationException(
+                $"{certificateConfiguration.Path}:Password requires a configured certificate.");
+        }
+
+        return null;
+    }
+
+    if (string.IsNullOrWhiteSpace(certificatePassword))
+    {
+        throw new InvalidOperationException(
+            $"{certificateConfiguration.Path}:Password is required when a Data Protection certificate is configured.");
+    }
+
+    byte[] certificateBytes;
+    if (hasBase64)
+    {
+        try
+        {
+            certificateBytes = Convert.FromBase64String(certificateBase64!);
+        }
+        catch (FormatException exception)
+        {
+            throw new InvalidOperationException(
+                $"{certificateConfiguration.Path}:Base64 must contain a valid base64-encoded PFX certificate.",
+                exception);
+        }
+    }
+    else
+    {
+        var fullPath = Path.IsPathRooted(certificatePath!)
+            ? certificatePath!
+            : Path.Combine(environment.ContentRootPath, certificatePath!);
+        try
+        {
+            certificateBytes = File.ReadAllBytes(fullPath);
+        }
+        catch (IOException exception)
+        {
+            throw new InvalidOperationException(
+                $"The configured Data Protection certificate file at {fullPath} could not be read.",
+                exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new InvalidOperationException(
+                $"The configured Data Protection certificate file at {fullPath} could not be accessed.",
+                exception);
+        }
+    }
+
+    try
+    {
+        var certificate = X509CertificateLoader.LoadPkcs12(
+            certificateBytes,
+            certificatePassword,
+            X509KeyStorageFlags.EphemeralKeySet);
+        if (!certificate.HasPrivateKey)
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException(
+                $"The PFX configured at {certificateConfiguration.Path} must include its private key.");
+        }
+
+        using var rsaPrivateKey = certificate.GetRSAPrivateKey();
+        if (rsaPrivateKey is null)
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException(
+                $"The certificate configured at {certificateConfiguration.Path} must use an RSA private key.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (certificate.NotBefore.ToUniversalTime() > now ||
+            (requireCurrentValidity && certificate.NotAfter.ToUniversalTime() <= now))
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException(
+                $"The certificate configured at {certificateConfiguration.Path} is not valid for its configured role.");
+        }
+
+        return certificate;
+    }
+    catch (CryptographicException exception)
+    {
+        throw new InvalidOperationException(
+            $"The certificate configured at {certificateConfiguration.Path} is invalid or its password is incorrect.",
+            exception);
+    }
+    finally
+    {
+        CryptographicOperations.ZeroMemory(certificateBytes);
+    }
+}
+
 string? sqliteImportPath = null;
 var applicationArgs = args;
-string? dataProtectionCommand = null;
-string? dataProtectionBlobUriArgument = null;
 if (args.Length > 0 && args[0] == "--import-sqlite")
 {
     if (args.Length != 2 || string.IsNullOrWhiteSpace(args[1]))
@@ -81,22 +244,8 @@ if (args.Length > 0 && args[0] == "--import-sqlite")
     sqliteImportPath = args[1];
     applicationArgs = [];
 }
-else if (args.Length > 0 &&
-         args[0] is "--migrate-data-protection-key-ring" or "--validate-data-protection-key-ring")
-{
-    if (args.Length != 2 || string.IsNullOrWhiteSpace(args[1]))
-    {
-        throw new ArgumentException(
-            $"Usage: {args[0]} <https-blob-uri>");
-    }
-
-    dataProtectionCommand = args[0];
-    dataProtectionBlobUriArgument = args[1];
-    applicationArgs = [];
-}
 
 var builder = WebApplication.CreateBuilder(applicationArgs);
-builder.Logging.AddAzureWebAppDiagnostics();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -104,30 +253,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
-
-if (dataProtectionCommand is not null)
-{
-    if (!Uri.TryCreate(dataProtectionBlobUriArgument, UriKind.Absolute, out var migrationBlobUri))
-    {
-        throw new ArgumentException("The Azure Data Protection key repository URI is not valid.");
-    }
-
-    if (dataProtectionCommand == "--migrate-data-protection-key-ring")
-    {
-        await DataProtectionKeyRingMigration.MigrateAsync(
-            GetDataProtectionKeyDirectory(builder.Configuration, builder.Environment),
-            migrationBlobUri);
-    }
-    else
-    {
-        await DataProtectionKeyRingMigration.ValidateAsync(
-            GetDataProtectionKeyDirectory(builder.Configuration, builder.Environment),
-            migrationBlobUri,
-            builder.Configuration.GetConnectionString("DefaultConnection"));
-    }
-
-    return;
-}
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -140,73 +265,29 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var dataProtectionBlobUri = builder.Configuration["DataProtection:Azure:BlobUri"];
+builder.Services.AddDbContextFactory<NoteKeepingDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
 var dataProtection = builder.Services.AddDataProtection()
     .SetApplicationName("NoteKeeping");
-
-if (!string.IsNullOrWhiteSpace(dataProtectionBlobUri))
+if (builder.Environment.IsProduction())
 {
-    if (!Uri.TryCreate(dataProtectionBlobUri, UriKind.Absolute, out var blobUri) ||
-        blobUri.Scheme != Uri.UriSchemeHttps ||
-        !string.IsNullOrEmpty(blobUri.Query) ||
-        !string.IsNullOrEmpty(blobUri.UserInfo) ||
-        !string.IsNullOrEmpty(blobUri.Fragment))
-    {
-        throw new InvalidOperationException(
-            "DataProtection:Azure:BlobUri must be an HTTPS blob URI without credentials or a query string.");
-    }
-
-    TokenCredential credential;
-    if (builder.Environment.IsProduction())
-    {
-        var tenantId = builder.Configuration["DataProtection:Azure:TenantId"];
-        var clientId = builder.Configuration["DataProtection:Azure:ClientId"];
-        var clientSecret = builder.Configuration["DataProtection:Azure:ClientSecret"];
-        var hasServicePrincipalSetting =
-            !string.IsNullOrWhiteSpace(tenantId) ||
-            !string.IsNullOrWhiteSpace(clientId) ||
-            !string.IsNullOrWhiteSpace(clientSecret);
-
-        if (hasServicePrincipalSetting)
-        {
-            if (string.IsNullOrWhiteSpace(tenantId) ||
-                string.IsNullOrWhiteSpace(clientId) ||
-                string.IsNullOrWhiteSpace(clientSecret))
-            {
-                throw new InvalidOperationException(
-                    "Configure all of DataProtection:Azure:TenantId, ClientId, and ClientSecret for service-principal authentication.");
-            }
-
-            credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
-        }
-        else
-        {
-            var managedIdentityClientId = builder.Configuration["DataProtection:Azure:ManagedIdentityClientId"];
-            credential = string.IsNullOrWhiteSpace(managedIdentityClientId)
-                ? new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
-                : new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(managedIdentityClientId));
-        }
-    }
-    else
-    {
-        credential = new DefaultAzureCredential();
-    }
-
-    dataProtection.PersistKeysToAzureBlobStorage(blobUri, credential);
-}
-else if (builder.Environment.IsProduction())
-{
-    throw new InvalidOperationException(
-        "Configure DataProtection:Azure:BlobUri to a persistent shared Azure Blob before running in production.");
+    dataProtection.PersistKeysToDbContext<NoteKeepingDbContext>();
 }
 else
 {
     dataProtection.PersistKeysToFileSystem(
-        GetDataProtectionKeyDirectory(builder.Configuration, builder.Environment));
+        GetDevelopmentDataProtectionKeyDirectory(builder.Configuration, builder.Environment));
 }
 
-builder.Services.AddDbContextFactory<NoteKeepingDbContext>(options =>
-    options.UseNpgsql(connectionString));
+var dataProtectionCertificates =
+    LoadDataProtectionCertificates(builder.Configuration, builder.Environment);
+if (dataProtectionCertificates.Active is not null)
+{
+    dataProtection.ProtectKeysWithCertificate(dataProtectionCertificates.Active);
+    dataProtection.UnprotectKeysWithAnyCertificate(
+        new[] { dataProtectionCertificates.Active }.Concat(dataProtectionCertificates.Previous).ToArray());
+}
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
@@ -332,9 +413,16 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+if (dataProtectionCertificates.Active is null)
+{
+    app.Logger.LogWarning(
+        "No Data Protection certificate is configured. Non-Production keys will not be protected with an RSA certificate.");
+}
+
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<NoteKeepingDbContext>();
+    // The DataProtectionKeys table must exist before any protector encrypts or decrypts data.
     dbContext.Database.Migrate();
 
     if (sqliteImportPath is not null)

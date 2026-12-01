@@ -1,48 +1,43 @@
 # PostgreSQL database
 
-The application now uses PostgreSQL. Configure the connection string as
-`ConnectionStrings:DefaultConnection` or set the
+The application uses PostgreSQL through Npgsql. Configure
+`ConnectionStrings:DefaultConnection` or the
 `ConnectionStrings__DefaultConnection` environment variable. For example:
 
 ```text
-Host=localhost;Port=5432;Database=notekeeping;Username=notekeeping;Password=<your-password>
+Host=your-neon-host;Port=5432;Database=your-database;Username=your-user;Password=<your-password>;SSL Mode=Require
 ```
 
-The application applies its EF Core migrations at startup. Ensure the PostgreSQL
-database and login exist before starting the app.
+The application applies EF Core migrations at startup. Set the database
+connection string securely in the hosting provider; do not commit credentials.
 
 ## Deploy with Docker on Render
 
-The repository includes a multi-stage `Dockerfile` targeting .NET 10. In Render,
-create a **Web Service**, connect this repository, and select **Docker** as the
-runtime. Render will build the root `Dockerfile`; the container listens on
-Render's `PORT` (default `10000`).
+Create a Render Web Service connected to this repository and select the Docker
+runtime. Render builds the root `Dockerfile` and provides the `PORT` environment
+variable. Configure `ConnectionStrings__DefaultConnection` with the Neon
+PostgreSQL connection string, plus `DataProtection__Certificate__Password` and
+either `DataProtection__Certificate__Base64` or
+`DataProtection__Certificate__Path`. See
+[RENDER-DOCKER-DEPLOYMENT.text](./RENDER-DOCKER-DEPLOYMENT.text) for exact
+Render setup steps and certificate handling.
 
-Add these environment variables in the Render service settings:
+Production Data Protection keys are stored in the PostgreSQL
+`DataProtectionKeys` table and wrapped with the configured RSA certificate.
+Database migrations run before Data Protection keys are used. No Render
+Persistent Disk is required. Startup fails if the Production certificate is
+missing or invalid; the application does not create or replace it.
 
-| Variable | Value |
-| --- | --- |
-| `ConnectionStrings__DefaultConnection` | The Neon PostgreSQL connection string in Npgsql format |
-| `DataProtection__Azure__BlobUri` | HTTPS URI to the private Azure Blob used for the Data Protection key ring |
-| `DataProtection__Azure__TenantId` | Microsoft Entra tenant ID for the service principal |
-| `DataProtection__Azure__ClientId` | Application/client ID for the service principal |
-| `DataProtection__Azure__ClientSecret` | Service-principal client secret; mark/store it as a secret in Render |
+Keep the certificate and password outside Git and the Docker image. Preserve
+the exact certificate for as long as data protected by its keys is retained.
+Back up the Neon database and certificate separately and securely, and restore
+them together. Losing the certificate or key table makes encrypted journal
+content unreadable and invalidates protected cookies.
 
-Render does not provide Azure managed identity. Create a dedicated service
-principal for this app and grant it **Storage Blob Data Contributor** on only
-the key container. Store the client secret only in Render's environment
-settings; do not put credentials in the Dockerfile, image, repository, or blob
-URI. The app still supports managed identity for Azure hosts when the service
-principal settings are not configured.
-
-The container runs as Production and applies PostgreSQL migrations at startup.
-The Docker ignore file excludes local Data Protection keys and local database
-files from the build context.
-
-If the Neon database already contains encrypted journal data, migrate and
-validate its existing Data Protection key ring before deploying. See the
-migration steps below; starting with a new, empty key ring will make existing
-encrypted journal text and titles unreadable.
+This deployment is intended for a fresh database and key ring. If the Neon
+database still contains encrypted data protected by the deleted key ring, that
+data cannot be decrypted with newly generated keys. Use an empty database for
+the fresh deployment; the app does not automatically delete existing data.
 
 ## Import existing SQLite data
 
@@ -50,88 +45,36 @@ Back up the SQLite database before importing. Set the PostgreSQL connection
 string, then run the importer once against the existing file:
 
 ```powershell
-$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=notekeeping;Username=notekeeping;Password=<your-password>"
+$env:ConnectionStrings__DefaultConnection = "Host=your-neon-host;Port=5432;Database=your-database;Username=your-user;Password=<your-password>;SSL Mode=Require"
 dotnet run -- --import-sqlite "App_Data\NoteKeeping.db"
 ```
 
-The import command applies PostgreSQL migrations, then copies users, notebooks,
-and notes in a transaction while preserving their IDs. It refuses to import
-unless the PostgreSQL tables are empty. The SQLite file is opened read-only and
-is not modified. Once the import succeeds, start the app normally with the same
-connection string.
+The importer applies PostgreSQL migrations, then copies users, notebooks, and
+notes in a transaction while preserving their IDs. It refuses to import unless
+the PostgreSQL tables are empty. The SQLite file is opened read-only and is not
+modified. Imported plaintext journal content is encrypted using the configured
+Data Protection key ring.
 
-## Journal data encryption
+## Journal data encryption and key backups
 
-Note text and notebook titles are encrypted with ASP.NET Core Data Protection
-before EF Core writes them to PostgreSQL. Existing plaintext notes and titles
-are encrypted at startup. The note and title purpose strings and the
-`NoteKeeping` application name must remain stable for existing data to remain
-decryptable.
+Note text and notebook titles are protected with ASP.NET Core Data Protection
+before EF Core writes them to PostgreSQL. The application name `NoteKeeping`
+and the purposes `NoteKeeping.NoteText.v1` and
+`NoteKeeping.NotebookTitle.v1` are part of the encryption contract and must
+remain stable.
 
-In production, configure `DataProtection__Azure__BlobUri` with an HTTPS URI to
-a private Azure Blob that stores the key ring. The app requires this setting in
-Production instead of silently using an instance-local directory. For Azure
-App Service, use a system-assigned or user-assigned managed identity and grant
-it **Storage Blob Data Contributor** scoped to the key container. Set
-`DataProtection__Azure__ManagedIdentityClientId` only when using a
-user-assigned identity. For hosts without managed identity, such as Render,
-use the service-principal settings described above. Keep Azure Storage's
-encryption at rest enabled (the default) and limit all other identities'
-access to the key blob.
+The Data Protection key ring also protects authentication cookies. Losing the
+Production keys are stored in the `DataProtectionKeys` table; local development
+keys are stored in the development key directory. Losing the applicable keys
+makes existing encrypted journal content unreadable and invalidates protected
+cookies. Back up the Production database and its certificate securely and
+restore them together.
 
-For local development, the key ring remains in `App_Data\DataProtection-Keys`
-by default. Set `DataProtection:KeysPath` or `DataProtection__KeysPath` to use
-another directory. Do not commit these files or place them in a publicly served
-directory, and restrict local filesystem access to the application account.
-
-## Azure key-ring migration, backup, and recovery
-
-Before switching an existing deployment to Blob Storage, migrate every existing
-Data Protection key into the configured blob. The Azure Blob provider stores a
-single XML `<repository>` containing the key entries; do not start against an
-empty blob, or existing encrypted notes and titles will become unreadable.
-Perform the migration from a restricted workstation over HTTPS, and do not
-leave temporary key-ring exports behind.
-
-The migration and validation commands are explicit and do not change the
-Production key-store selection. Sign in locally with `az login` using an
-identity that has **Storage Blob Data Contributor** access to the target
-container. Keep the deployed service's `DataProtection__Azure__BlobUri` setting
-unset until both commands succeed. Run from the repository root:
-
-```powershell
-dotnet run -- --migrate-data-protection-key-ring "https://<account>.blob.core.windows.net/<container>/<blob>"
-```
-
-The migration reads every top-level `*.xml` key file from
-`App_Data\DataProtection-Keys` (or `DataProtection:KeysPath`), validates the
-key documents and unique IDs, and writes a single provider-compatible
-`<repository>` XML document. It creates the blob only if it does not exist.
-If the blob already exists, the command makes no changes and succeeds only if
-every local key ID and full XML key element matches; extra Azure keys are left
-untouched. It then reads back and validates a newly-created repository. It
-never deletes or changes the local key directory.
-
-Set `ConnectionStrings__DefaultConnection` locally to the Neon connection
-string using a secure environment-variable or secret mechanism, then run:
-
-```powershell
-dotnet run -- --validate-data-protection-key-ring "https://<account>.blob.core.windows.net/<container>/<blob>"
-```
-
-Validation uses the Azure key repository, `NoteKeeping`, and the existing note
-and title purposes to read all notebook titles and note texts from PostgreSQL.
-It reports counts only, does not print plaintext, and does not write database
-values. It fails if it cannot decrypt rows or does not find encrypted values
-for both titles and notes.
-
-Only after migration and validation succeed should you set the production
-service's `DataProtection__Azure__BlobUri` to the exact same blob URI and
-restart the app. Preserve a restricted backup of the original key directory
-and leave it untouched for rollback.
-
-Enable Azure Blob soft delete and blob versioning for the key container, and
-include its key blob in backups. Restrict restore and delete permissions. Test
-restoring the database and the corresponding key blob together in a non-
-production environment before relying on recovery. Key blobs contain sensitive
-key material even though Azure Storage encrypts data at rest.
+For local development, the key ring defaults to
+`App_Data\DataProtection-Keys`. Set `DataProtection__KeysPath` to use a
+different local directory. Production uses the PostgreSQL key repository and
+does not read or write this local directory. The repository excludes local key
+files and the Docker build context excludes `App_Data\DataProtection-Keys`.
+Because Development and Production use different key repositories, use a
+separate development database as well; do not point Development at the
+Production database.

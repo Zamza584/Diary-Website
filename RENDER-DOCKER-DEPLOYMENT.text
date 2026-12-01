@@ -1,0 +1,184 @@
+Deploy Comfidiario on Render with Docker and Neon
+
+Before you start
+
+- Push the Comfidiario repository to GitHub.
+- Create or choose a Neon PostgreSQL database.
+- Create an RSA certificate with a private key, and export it as a password-
+  protected PFX file. Keep a secure backup of both the PFX and its password.
+  The application will not create or replace a Production certificate.
+- Use an empty database for this deployment. The old Data Protection key ring
+  was deleted, so any old encrypted journal entries cannot be decrypted with
+  the new keys. The app does not delete old records automatically.
+
+Create and connect the Render service
+
+1. Sign in to the Render Dashboard and choose New > Web Service.
+2. Connect your GitHub account if asked, then select the Comfidiario repository.
+3. Choose the branch to deploy (for example, main).
+4. Select Docker as the runtime. Use the repository root as the root directory
+   and the root Dockerfile (./Dockerfile). Leave the Docker command blank so
+   Render uses the command in the Dockerfile.
+5. Choose the Render region and service plan.
+
+Configure environment variables
+
+Open the service's Environment page and add:
+
+Required:
+
+- ConnectionStrings__DefaultConnection
+  Set this to the Neon PostgreSQL connection string in Npgsql format, for
+  example:
+  Host=your-neon-host;Port=5432;Database=your-database;Username=your-user;Password=your-password;SSL Mode=Require
+- DataProtection__Certificate__Password
+  The password used to export the RSA PFX certificate. Mark this value secret.
+- One of the following certificate settings:
+  - DataProtection__Certificate__Base64
+    The base64-encoded contents of the password-protected PFX. Mark this value
+    secret. Generate the base64 locally and paste it directly into Render; do
+    not print it in build or deployment logs.
+  - DataProtection__Certificate__Path
+    The absolute path to the PFX mounted as a protected Render Secret File.
+    For example, if the secret file is named dataprotection.pfx, use
+    /etc/secrets/dataprotection.pfx.
+
+For certificate rotation, configure each historical private certificate under
+an indexed Previous entry. For example, Previous__0 uses:
+
+- DataProtection__Certificate__Previous__0__Password
+- Either DataProtection__Certificate__Previous__0__Base64 or
+  DataProtection__Certificate__Previous__0__Path
+
+Use Previous__1, Previous__2, and so on for additional historical certificates.
+Each PFX must include the RSA private key. Historical certificates may be
+expired, but must remain readable and password-protected. The active certificate
+must be currently valid.
+
+To create a self-signed RSA certificate locally on Windows, run PowerShell
+outside the repository:
+
+```powershell
+$cert = New-SelfSignedCertificate `
+  -Subject "CN=Comfidiario Data Protection" `
+  -CertStoreLocation "Cert:\CurrentUser\My" `
+  -KeyAlgorithm RSA `
+  -KeyLength 3072 `
+  -KeyExportPolicy Exportable `
+  -NotAfter (Get-Date).AddYears(5)
+$pfxPath = Join-Path $HOME "Comfidiario-DataProtection.pfx"
+$pfxPassword = Read-Host "Choose a strong PFX password" -AsSecureString
+Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pfxPassword
+```
+
+Store the PFX and password in a password manager or another secure backup.
+For the Base64 option, copy the PFX encoding to the clipboard without printing
+it, then paste it into the masked Render environment value:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($pfxPath)) | Set-Clipboard
+```
+
+Clear the clipboard after saving the Render value. Alternatively, upload the
+PFX as a Render Secret File and configure its absolute path as described
+above. Never commit the PFX or put it in the Docker build context.
+
+Optional, only if Google sign-in is enabled:
+
+- Authentication__Google__ClientId
+- Authentication__Google__ClientSecret
+
+Mark credentials and certificate values as secret in Render. Do not put
+database credentials, OAuth secrets, certificate files, or passwords in Git or
+the Docker image. Keep the active certificate and password unchanged across
+ordinary restarts and deployments. Do not replace the active certificate
+without following the rotation procedure below.
+
+No disk or persistent filesystem is required. In Production, ASP.NET Core
+stores Data Protection keys in the Neon DataProtectionKeys table and protects
+them with the configured RSA certificate. Startup fails if the certificate is
+missing, unreadable, invalid, expired, or does not contain an RSA private key.
+The application never generates a replacement Production certificate. EF
+migrations create or update the table before the application uses Data
+Protection keys.
+
+No Azure services, Azure credentials, or Azure environment variables are used.
+The Neon project may use infrastructure hosted by different cloud providers;
+if avoiding Azure infrastructure as well as Azure services, choose an AWS-
+hosted Neon region/provider.
+
+Rotate the Data Protection certificate
+
+The application protects newly generated Data Protection keys with the active
+certificate. It can unprotect stored keys with the active certificate and all
+configured Previous certificates. Existing key XML is not automatically
+rewrapped, so retain every historical private certificate for as long as its
+keys or data protected by those keys may be needed.
+
+1. Deploy the application version that supports Previous certificate settings
+   while keeping the current certificate active. Confirm it starts successfully.
+2. Generate and securely back up a new password-protected RSA PFX. Do not
+   overwrite or delete the current PFX.
+3. In the same Render Environment update, move the current active certificate
+   settings to Previous__0 and configure the new certificate as active:
+   - Copy the current active Password and Base64 or Path values to the matching
+     Previous__0 variables.
+   - Set DataProtection__Certificate__Base64 or
+     DataProtection__Certificate__Path and its Password to the new PFX.
+   - For Secret Files, keep the old PFX available at its Previous__0 path and
+     upload the new PFX at the active path.
+4. Save the settings and restart/deploy the service so all running instances
+   use the same active and historical certificate set. Avoid running older
+   application instances that do not load Previous certificates alongside the
+   rotated instance.
+5. Confirm startup succeeds, then verify an existing journal and a newly
+   created journal after a further restart. Do not inspect or print key XML.
+6. Keep the old PFX and password in Render's protected configuration and in a
+   secure offline backup. Do not remove a Previous entry just because the
+   certificate expired. Remove it only after a deliberate key-ring rewrap or
+   retirement plan proves that no persisted key depends on it.
+
+If a historical certificate is missing or unreadable, startup fails instead
+of silently discarding that key. Replacing the active certificate without
+configuring the prior certificate as Previous can make old journal entries
+and authentication cookies unreadable. Keep database and certificate backups
+consistent.
+
+Deploy and verify
+
+1. Save the settings and create/deploy the service.
+2. Watch the deploy logs. Startup should complete without certificate or
+   database migration errors.
+3. Open the Render service URL, create an account, and create a test journal.
+4. Redeploy or restart the service, then sign in and confirm the test journal is
+   still readable. This checks that the key ring persists in Neon and the
+   certificate remains available.
+5. Never print or share certificate contents, passwords, or Data Protection
+   key XML.
+
+Security and operating notes
+
+- Development and Production use separate key repositories. Development uses
+  App_Data\DataProtection-Keys by default (or DataProtection__KeysPath when
+  configured); Production uses the PostgreSQL DataProtectionKeys table.
+- Use a separate development database. Development's local filesystem key ring
+  cannot decrypt Production's journal data, and Production's database key ring
+  cannot decrypt locally encrypted data.
+- A development certificate may be configured with the same certificate
+  settings to protect the local key ring. Without one, local development keys
+  are not protected by an RSA certificate; do not use that repository for
+  production data.
+- Back up the Neon database and the RSA PFX/password separately and securely.
+  Restore the database and matching certificate together. Losing either can
+  make encrypted journal content unreadable and invalidate authentication
+  cookies.
+- Render Free services can spin down when idle. Expect cold starts and database
+  reconnects; review current Render and Neon free-tier limits before relying on
+  the app for important data.
+
+References
+
+Render Docker deployment: https://render.com/docs/docker
+Render Secret Files: https://render.com/docs/configure-environment-variables#secret-files
+Microsoft Data Protection EF Core provider:
+https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-storage-providers?view=aspnetcore-10.0#entity-framework-core

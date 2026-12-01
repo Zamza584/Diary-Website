@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using NoteKeeping.Models;
 using NoteKeeping.Services;
 
 namespace NoteKeeping.Data;
 
-public class NoteKeepingDbContext : DbContext
+public class NoteKeepingDbContext : DbContext, IDataProtectionKeyContext
 {
     private readonly NoteTextEncryption _noteTextEncryption;
     private readonly NotebookTitleEncryption _notebookTitleEncryption;
@@ -25,6 +26,7 @@ public class NoteKeepingDbContext : DbContext
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<CopyrightNotice> CopyrightNotices => Set<CopyrightNotice>();
     public DbSet<Suggestion> Suggestions => Set<Suggestion>();
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

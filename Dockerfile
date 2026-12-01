@@ -14,4 +14,4 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 EXPOSE 10000
 
-ENTRYPOINT ["sh", "-c", "exec dotnet NoteKeeping.dll --urls http://0.0.0.0:${PORT:-10000}"]
+ENTRYPOINT ["sh", "-c", "umask 077; exec dotnet NoteKeeping.dll --urls http://0.0.0.0:${PORT:-10000}"]
