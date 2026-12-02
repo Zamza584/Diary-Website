@@ -3,7 +3,7 @@
 @using Microsoft.EntityFrameworkCore
 @using NoteKeeping.Data
 @using NoteKeeping.Models
-@inject NoteKeepingDbContext DbContext
+@inject IDbContextFactory<NoteKeepingDbContext> DbContextFactory
 @inject NavigationManager Navigation
 
 <PageTitle>Create an account | Comfidiario</PageTitle>
@@ -90,7 +90,8 @@
                     </label>
                 </div>
                 <div class="auth-actions">
-                    <button class="auth-button auth-button-primary" type="button" @onclick="RegisterAsync">Create
+                    <button class="auth-button auth-button-primary" type="button" @onclick="RegisterAsync"
+                            disabled="@IsSubmitting">Create
                         account</button>
                         <a class="auth-button auth-button-secondary" href="/login">Back to login</a>
                     </div>
@@ -115,97 +116,113 @@
     private bool AgeConfirmed;
     private bool PrivacyAccepted;
     private bool TermsAccepted;
+    private bool IsSubmitting;
 
     private async Task RegisterAsync()
     {
-        SuccessMessage = string.Empty;
-
-        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Email) ||
-            string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(ConfirmPassword))
+        if (IsSubmitting)
         {
-            ErrorMessage = "Please complete all fields.";
             return;
         }
 
-        var normalizedName = Name.Trim();
-        var normalizedEmail = Email.Trim();
+        IsSubmitting = true;
 
         try
         {
-            var mailAddress = new MailAddress(normalizedEmail);
-            if (mailAddress.Address != normalizedEmail)
+            SuccessMessage = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Email) ||
+                string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(ConfirmPassword))
+            {
+                ErrorMessage = "Please complete all fields.";
+                return;
+            }
+
+            var normalizedName = Name.Trim();
+            var normalizedEmail = Email.Trim();
+
+            try
+            {
+                var mailAddress = new MailAddress(normalizedEmail);
+                if (mailAddress.Address != normalizedEmail)
+                {
+                    ErrorMessage = "Please enter a valid email address.";
+                    return;
+                }
+            }
+            catch
             {
                 ErrorMessage = "Please enter a valid email address.";
                 return;
             }
+
+            if (Password.Length < 12)
+            {
+                ErrorMessage = "Password must be at least 12 characters long.";
+                return;
+            }
+
+            if (!AgeConfirmed)
+            {
+                ErrorMessage = "You must confirm your age and, if applicable, guardian consent.";
+                return;
+            }
+
+            if (!PrivacyAccepted || !TermsAccepted)
+            {
+                ErrorMessage = "Please acknowledge the Privacy Policy and Terms of Service.";
+                return;
+            }
+
+            if (!string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
+            {
+                ErrorMessage = "Passwords do not match.";
+                return;
+            }
+
+            var lowerEmail = normalizedEmail.ToLowerInvariant();
+            await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+            var exists = await dbContext.UserAccounts.AnyAsync(u => u.Email.ToLower() == lowerEmail);
+
+            if (exists)
+            {
+                ErrorMessage = "That email is already registered.";
+                return;
+            }
+
+            var user = new UserAccount
+            {
+                Name = normalizedName,
+                Email = lowerEmail,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password),
+                CreatedAt = DateTime.UtcNow,
+                AgeConfirmed = true,
+                AgeConfirmedAt = DateTime.UtcNow,
+                PrivacyPolicyAccepted = PrivacyAccepted,
+                PrivacyPolicyAcceptedAt = DateTime.UtcNow,
+                TermsAccepted = TermsAccepted,
+                TermsAcceptedAt = DateTime.UtcNow
+            };
+
+            dbContext.UserAccounts.Add(user);
+            await dbContext.SaveChangesAsync();
+
+            SuccessMessage = "Account created successfully.";
+            ErrorMessage = string.Empty;
+
+            Name = string.Empty;
+            Email = string.Empty;
+            Password = string.Empty;
+            ConfirmPassword = string.Empty;
+            showPassword = false;
+            showConfirmPassword = false;
+
+            await Task.Delay(500);
+            Navigation.NavigateTo("/login");
         }
-        catch
+        finally
         {
-            ErrorMessage = "Please enter a valid email address.";
-            return;
+            IsSubmitting = false;
         }
-
-        if (Password.Length < 12)
-        {
-            ErrorMessage = "Password must be at least 12 characters long.";
-            return;
-        }
-
-        if (!AgeConfirmed)
-        {
-            ErrorMessage = "You must confirm your age and, if applicable, guardian consent.";
-            return;
-        }
-
-        if (!PrivacyAccepted || !TermsAccepted)
-        {
-            ErrorMessage = "Please acknowledge the Privacy Policy and Terms of Service.";
-            return;
-        }
-
-        if (!string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
-        {
-            ErrorMessage = "Passwords do not match.";
-            return;
-        }
-
-        var lowerEmail = normalizedEmail.ToLowerInvariant();
-        var exists = await DbContext.UserAccounts.AnyAsync(u => u.Email.ToLower() == lowerEmail);
-
-        if (exists)
-        {
-            ErrorMessage = "That email is already registered.";
-            return;
-        }
-
-        var user = new UserAccount
-        {
-            Name = normalizedName,
-            Email = lowerEmail,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password),
-            CreatedAt = DateTime.UtcNow,
-            AgeConfirmed = true,
-            AgeConfirmedAt = DateTime.UtcNow,
-            PrivacyPolicyAccepted = PrivacyAccepted,
-            PrivacyPolicyAcceptedAt = DateTime.UtcNow,
-            TermsAccepted = TermsAccepted,
-            TermsAcceptedAt = DateTime.UtcNow
-        };
-
-        DbContext.UserAccounts.Add(user);
-        await DbContext.SaveChangesAsync();
-
-        SuccessMessage = "Account created successfully.";
-        ErrorMessage = string.Empty;
-
-        Name = string.Empty;
-        Email = string.Empty;
-        Password = string.Empty;
-        ConfirmPassword = string.Empty;
-        showPassword = false;
-        showConfirmPassword = false;
-
-        await Task.Delay(500);
-        Navigation.NavigateTo("/login");
     }
 }
