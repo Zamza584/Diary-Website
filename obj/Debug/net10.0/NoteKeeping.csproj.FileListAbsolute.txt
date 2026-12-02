@@ -518,8 +518,8 @@ C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\r
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\NoteKeeping.pdb
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\NoteKeeping.genruntimeconfig.cache
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\ref\NoteKeeping.dll
-C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\cezaehsv3s-{0}-f09s8ksyks-f09s8ksyks.gz
-C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\xlqxadhaja-{0}-5cxvhlw201-5cxvhlw201.gz
-C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\osynb9spnz-{0}-5cxvhlw201-5cxvhlw201.gz
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Debug\net10.0\Manuel\AppData\Local\Temp\dotnet\runfile-discovery\Diary-Website-740bab04f9e045a7447cb9a75a70cff5278bf0d19277ee9cdaa6ebd91a3e35c7\cache.staging.json
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Debug\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll
+C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\cezaehsv3s-{0}-fofweh8nwl-fofweh8nwl.gz
+C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\xlqxadhaja-{0}-fu2je9p3kj-fu2je9p3kj.gz
+C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Debug\net10.0\compressed\osynb9spnz-{0}-fu2je9p3kj-fu2je9p3kj.gz

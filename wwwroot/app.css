@@ -688,3 +688,20 @@
     padding: 20px 14px;
   }
 }
+
+@media (max-width: 560px) {
+  .page.journal-home > main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .page.journal-home > main > .content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page.journal-home .site-footer {
+    display: none;
+  }
+}
