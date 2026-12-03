@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Manuel\\OneDrive\\Desktop\\Diary Website\\Diary-Website\\NoteKeeping.csproj": {}
+    "C:\\Users\\Jupiter\\Documents\\web-projects\\NoteKeeping\\NoteKeeping.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Manuel\\OneDrive\\Desktop\\Diary Website\\Diary-Website\\NoteKeeping.csproj": {
+    "C:\\Users\\Jupiter\\Documents\\web-projects\\NoteKeeping\\NoteKeeping.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Manuel\\OneDrive\\Desktop\\Diary Website\\Diary-Website\\NoteKeeping.csproj",
+        "projectUniqueName": "C:\\Users\\Jupiter\\Documents\\web-projects\\NoteKeeping\\NoteKeeping.csproj",
         "projectName": "NoteKeeping",
-        "projectPath": "C:\\Users\\Manuel\\OneDrive\\Desktop\\Diary Website\\Diary-Website\\NoteKeeping.csproj",
-        "packagesPath": "C:\\Users\\Manuel\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Manuel\\OneDrive\\Desktop\\Diary Website\\Diary-Website\\obj\\",
+        "projectPath": "C:\\Users\\Jupiter\\Documents\\web-projects\\NoteKeeping\\NoteKeeping.csproj",
+        "packagesPath": "C:\\Users\\Jupiter\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Jupiter\\Documents\\web-projects\\NoteKeeping\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\Manuel\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\Jupiter\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -24,6 +24,7 @@
         },
         "frameworks": {
           "net10.0": {
+            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -38,10 +39,11 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "BCrypt.Net-Next": {
@@ -55,7 +57,7 @@
             "Microsoft.AspNetCore.App.Internal.Assets": {
               "suppressParent": "All",
               "target": "Package",
-              "version": "[10.0.3, )",
+              "version": "[10.0.15, )",
               "autoReferenced": true
             },
             "Microsoft.AspNetCore.Authentication.Google": {
@@ -100,7 +102,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

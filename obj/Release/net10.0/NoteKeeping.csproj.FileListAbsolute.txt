@@ -189,8 +189,6 @@ C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compress
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\r5nxvtuh4f-{0}-63fj8s7r0e-63fj8s7r0e.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\oh4s52n3cq-{0}-0j3bgjxly4-0j3bgjxly4.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\3p547i15xu-{0}-13ja33weya-13ja33weya.gz
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\39q4v8842o-{0}-wmp8iwak4q-wmp8iwak4q.gz
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\ek9eqmu8kj-{0}-2lgipwaf5j-2lgipwaf5j.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\staticwebassets.build.json
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\staticwebassets.build.json.cache
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\staticwebassets.development.json
@@ -203,28 +201,10 @@ C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\NoteKeep
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\NoteKeeping.genruntimeconfig.cache
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\ref\NoteKeeping.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\scopedcss\Pages\About.razor.rz.scp.css
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Azure.Core.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Azure.Extensions.AspNetCore.DataProtection.Blobs.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Azure.Identity.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Azure.Storage.Blobs.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Azure.Storage.Common.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.Extensions.Logging.AzureAppServices.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.Identity.Client.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.Identity.Client.Extensions.Msal.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.IdentityModel.Abstractions.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\System.ClientModel.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\System.IO.Hashing.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\System.Memory.Data.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\System.Security.Cryptography.ProtectedData.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\runtimes\win\lib\netstandard2.0\System.Security.Cryptography.ProtectedData.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\AngleSharp.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\AngleSharp.Css.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\HtmlSanitizer.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\scopedcss\Pages\Donate.razor.rz.scp.css
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\cezaehsv3s-{0}-f8i0ws22bc-f8i0ws22bc.gz
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\xlqxadhaja-{0}-giwvwt4cib-giwvwt4cib.gz
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\osynb9spnz-{0}-giwvwt4cib-giwvwt4cib.gz
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Release\net10.0\appsettings.json
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Release\net10.0\Manuel\AppData\Local\Temp\dotnet\runfile-discovery\Diary-Website-740bab04f9e045a7447cb9a75a70cff5278bf0d19277ee9cdaa6ebd91a3e35c7\cache.staging.json
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Release\net10.0\NoteKeeping.staticwebassets.runtime.json
@@ -438,3 +418,10 @@ C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Release\net10.0
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Release\net10.0\NoteKeeping.genruntimeconfig.cache
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\obj\Release\net10.0\ref\NoteKeeping.dll
 C:\Users\Manuel\OneDrive\Desktop\Diary Website\Diary-Website\bin\Release\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Manuel\AppData\Local\Temp\dotnet\runfile-discovery\Diary-Website-740bab04f9e045a7447cb9a75a70cff5278bf0d19277ee9cdaa6ebd91a3e35c7\cache.staging.json
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Release\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\cezaehsv3s-{0}-fofweh8nwl-fofweh8nwl.gz
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\39q4v8842o-{0}-whefm3rrpu-whefm3rrpu.gz
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\ek9eqmu8kj-{0}-kyitu4x8cy-kyitu4x8cy.gz
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\xlqxadhaja-{0}-5cxvhlw201-5cxvhlw201.gz
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Release\net10.0\compressed\osynb9spnz-{0}-5cxvhlw201-5cxvhlw201.gz

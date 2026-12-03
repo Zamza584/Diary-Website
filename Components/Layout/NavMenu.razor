@@ -46,7 +46,6 @@
                         <NavLink class="nav-link" href="/about" @onclick="CloseMenu">About</NavLink>
                         <NavLink class="nav-link" href="/contact" @onclick="CloseMenu">Contact</NavLink>
                         <NavLink class="nav-link" href="/suggestions" @onclick="CloseMenu">Suggestions</NavLink>
-                        <NavLink class="nav-link" href="/donate" @onclick="CloseMenu">Donate</NavLink>
                         <AuthorizeView>
                             <Authorized>
                                 <NavLink class="nav-link" href="/account/delete" @onclick="CloseMenu">
@@ -62,6 +61,7 @@
                         </AuthorizeView>
                     </div>
                 </div>
+                <NavLink class="nav-link" href="/donate" @onclick="CloseMenu">Donate</NavLink>
 
                 <NavLink class="nav-link nav-profile-link" href="/profile" Match="NavLinkMatch.All"
                          aria-label="Profile" title="Profile" @onclick="CloseMenu">
