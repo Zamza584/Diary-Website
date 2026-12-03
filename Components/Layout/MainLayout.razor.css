@@ -8,6 +8,30 @@
   min-height: 100vh;
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 1100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1a293f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.page-content {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
 /* ========================================
    MAIN CONTENT AREA
    ======================================== */
@@ -151,6 +175,10 @@ main {
 @media (min-width: 881px) {
   .page {
     flex-direction: row;
+  }
+
+  .page-content {
+    min-height: 100vh;
   }
 
   .sidebar {

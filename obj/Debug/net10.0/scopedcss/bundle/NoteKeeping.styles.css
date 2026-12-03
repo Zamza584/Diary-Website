@@ -9,6 +9,30 @@
   min-height: 100vh;
 }
 
+.skip-link[b-iysa7z3inu] {
+  position: absolute;
+  z-index: 1100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1a293f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.skip-link:focus[b-iysa7z3inu] {
+  transform: translateY(0);
+}
+
+.page-content[b-iysa7z3inu] {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
 /* ========================================
    MAIN CONTENT AREA
    ======================================== */
@@ -152,6 +176,10 @@ main[b-iysa7z3inu] {
 @media (min-width: 881px) {
   .page[b-iysa7z3inu] {
     flex-direction: row;
+  }
+
+  .page-content[b-iysa7z3inu] {
+    min-height: 100vh;
   }
 
   .sidebar[b-iysa7z3inu] {
@@ -1267,32 +1295,42 @@ main[b-iysa7z3inu] {
   z-index: 10;
 }
 
-.text-options div[b-ujv6ega1qq] {
+.text-options .text-format-button[b-ujv6ega1qq] {
   background-color: #7b1c1c;
   width: 56px;
   height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 10px;
   margin-bottom: 10px;
+  font: inherit;
+  color: #fff;
+  cursor: pointer;
 }
 
-.text-options > div[b-ujv6ega1qq],
+.text-options > .text-format-button[b-ujv6ega1qq],
 .text-options > .speech-toggle[b-ujv6ega1qq] {
   position: relative;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.text-options > div:hover[b-ujv6ega1qq],
-.text-options > div:focus-visible[b-ujv6ega1qq],
+.text-options > .text-format-button:hover[b-ujv6ega1qq],
+.text-options > .text-format-button:focus-visible[b-ujv6ega1qq],
 .text-options > .speech-toggle:hover[b-ujv6ega1qq],
 .text-options > .speech-toggle:focus-visible[b-ujv6ega1qq] {
   transform: translateX(-3px) scale(1.04);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-.text-options > div[b-ujv6ega1qq]::after,
+.text-options > .text-format-button:focus-visible[b-ujv6ega1qq] {
+  outline: 3px solid #325092;
+  outline-offset: 3px;
+}
+
+.text-options > .text-format-button[b-ujv6ega1qq]::after,
 .text-options > .speech-toggle[b-ujv6ega1qq]::after {
   position: absolute;
   top: 50%;
@@ -1314,8 +1352,8 @@ main[b-iysa7z3inu] {
   visibility: hidden;
 }
 
-.text-options > div:hover[b-ujv6ega1qq]::after,
-.text-options > div:focus-visible[b-ujv6ega1qq]::after,
+.text-options > .text-format-button:hover[b-ujv6ega1qq]::after,
+.text-options > .text-format-button:focus-visible[b-ujv6ega1qq]::after,
 .text-options > .speech-toggle:hover[b-ujv6ega1qq]::after,
 .text-options > .speech-toggle:focus-visible[b-ujv6ega1qq]::after {
   opacity: 1;
@@ -1368,15 +1406,14 @@ main[b-iysa7z3inu] {
   display: none;
 }
 
-.text-options p[b-ujv6ega1qq] {
+.text-options .text-format-button span[b-ujv6ega1qq] {
   color: white;
-  margin: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .text-options > div[b-ujv6ega1qq],
+  .text-options > .text-format-button[b-ujv6ega1qq],
   .text-options > .speech-toggle[b-ujv6ega1qq],
-  .text-options > div[b-ujv6ega1qq]::after,
+  .text-options > .text-format-button[b-ujv6ega1qq]::after,
   .text-options > .speech-toggle[b-ujv6ega1qq]::after,
   .journal-date-input-container[b-ujv6ega1qq]::after {
     transition: none;
@@ -1386,8 +1423,8 @@ main[b-iysa7z3inu] {
     transform: translate(-50%, 0);
   }
 
-  .text-options > div:hover[b-ujv6ega1qq],
-  .text-options > div:focus-visible[b-ujv6ega1qq],
+  .text-options > .text-format-button:hover[b-ujv6ega1qq],
+  .text-options > .text-format-button:focus-visible[b-ujv6ega1qq],
   .text-options > .speech-toggle:hover[b-ujv6ega1qq],
   .text-options > .speech-toggle:focus-visible[b-ujv6ega1qq] {
     transform: none;
@@ -1558,7 +1595,7 @@ main[b-iysa7z3inu] {
     margin-top: 8px;
   }
 
-  .text-options div[b-ujv6ega1qq] {
+  .text-options .text-format-button[b-ujv6ega1qq] {
     width: 44px;
     height: 44px;
     margin-bottom: 0;
@@ -1570,7 +1607,7 @@ main[b-iysa7z3inu] {
     margin-bottom: 0;
   }
 
-  .text-options > div[b-ujv6ega1qq]::after,
+  .text-options > .text-format-button[b-ujv6ega1qq]::after,
   .text-options > .speech-toggle[b-ujv6ega1qq]::after {
     top: auto;
     right: 50%;
@@ -1579,8 +1616,8 @@ main[b-iysa7z3inu] {
     transform: translate(50%, 4px);
   }
 
-  .text-options > div:hover[b-ujv6ega1qq]::after,
-  .text-options > div:focus-visible[b-ujv6ega1qq]::after,
+  .text-options > .text-format-button:hover[b-ujv6ega1qq]::after,
+  .text-options > .text-format-button:focus-visible[b-ujv6ega1qq]::after,
   .text-options > .speech-toggle:hover[b-ujv6ega1qq]::after,
   .text-options > .speech-toggle:focus-visible[b-ujv6ega1qq]::after {
     transform: translate(50%, 0);
@@ -1782,7 +1819,8 @@ main[b-iysa7z3inu] {
   .journal-area:focus[b-ujv6ega1qq] {
     border: 1px solid rgba(123, 28, 28, 0.32);
     box-shadow: 0 0 0 3px rgba(123, 28, 28, 0.07);
-    outline: none;
+    outline: 3px solid #325092;
+    outline-offset: 2px;
   }
 
   .first-page-font[b-ujv6ega1qq] {
@@ -1797,7 +1835,7 @@ main[b-iysa7z3inu] {
     border-top: 1px solid rgba(123, 28, 28, 0.1);
   }
 
-  .text-options > div[b-ujv6ega1qq],
+  .text-options > .text-format-button[b-ujv6ega1qq],
   .text-options .speech-toggle[b-ujv6ega1qq] {
     flex: 0 0 44px;
     width: 44px;
@@ -1858,7 +1896,7 @@ main[b-iysa7z3inu] {
     gap: 6px;
   }
 
-  .text-options > div[b-ujv6ega1qq],
+  .text-options > .text-format-button[b-ujv6ega1qq],
   .text-options .speech-toggle[b-ujv6ega1qq] {
     flex-basis: 42px;
     width: 42px;
@@ -1886,7 +1924,7 @@ main[b-iysa7z3inu] {
     margin-left: auto;
   }
 
-  .text-options > div[b-ujv6ega1qq],
+  .text-options > .text-format-button[b-ujv6ega1qq],
   .text-options .speech-toggle[b-ujv6ega1qq] {
     width: 100%;
     min-width: 0;
@@ -2015,25 +2053,22 @@ main[b-iysa7z3inu] {
     }
 }
 
-.journal-dialog-overlay[b-0va9pqgd4z] {
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: rgb(26 41 63 / 45%);
-}
-
 .journal-dialog[b-0va9pqgd4z] {
     box-sizing: border-box;
     width: min(100%, 420px);
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    overflow-y: auto;
     padding: 28px;
     border: 1px solid rgb(26 41 63 / 10%);
     border-radius: 16px;
     background: #f4f2f2;
     box-shadow: 0 18px 48px rgb(0 0 0 / 20%);
     color: #1a293f;
+}
+
+.journal-dialog[b-0va9pqgd4z]::backdrop {
+    background: rgb(26 41 63 / 45%);
 }
 
 .journal-dialog h2[b-0va9pqgd4z] {

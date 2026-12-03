@@ -92,30 +92,30 @@ else
 
                     <div class="journal-area @(isFirstPage ? "first-page-font" : "")" name="note" contenteditable="true"
                          role="textbox" aria-label="Journal entry" aria-multiline="true"
-                         data-placeholder="Write Something Interesting"
+                         aria-placeholder="Write Something Interesting" data-placeholder="Write Something Interesting"
                          @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown" @ref="editorRef" id="note-box"></div>
 
                     <div class="text-options">
-                        <div class="italic" role="button" tabindex="0" aria-label="Italic"
-                             data-tooltip="I : Italic"
-                             @onmousedown:preventDefault="true" @onclick="ApplyItalic">
-                            <p>I</p>
-                        </div>
-                        <div class="bold" role="button" tabindex="0" aria-label="Bold"
-                             data-tooltip="B : Bold" @onmousedown:preventDefault="true"
-                             @onclick="ApplyBold">
-                            <p>B</p>
-                        </div>
-                        <div class="underline" role="button" tabindex="0" aria-label="Underline"
-                             data-tooltip="U : Underline"
-                             @onmousedown:preventDefault="true" @onclick="ApplyUnderline">
-                            <p>U</p>
-                        </div>
-                        <div class="title" role="button" tabindex="0" aria-label="Title" @onmousedown:preventDefault="true"
-                             data-tooltip="T : Title"
-                             @onclick="ApplyTitle">
-                            <p>T</p>
-                        </div>
+                        <button class="text-format-button italic" type="button" aria-label="Italic"
+                                data-tooltip="I : Italic" @onmousedown:preventDefault="true"
+                                @onclick="ApplyItalic">
+                            <span aria-hidden="true">I</span>
+                        </button>
+                        <button class="text-format-button bold" type="button" aria-label="Bold"
+                                data-tooltip="B : Bold" @onmousedown:preventDefault="true"
+                                @onclick="ApplyBold">
+                            <span aria-hidden="true">B</span>
+                        </button>
+                        <button class="text-format-button underline" type="button" aria-label="Underline"
+                                data-tooltip="U : Underline" @onmousedown:preventDefault="true"
+                                @onclick="ApplyUnderline">
+                            <span aria-hidden="true">U</span>
+                        </button>
+                        <button class="text-format-button title" type="button" aria-label="Title"
+                                data-tooltip="T : Title" @onmousedown:preventDefault="true"
+                                @onclick="ApplyTitle">
+                            <span aria-hidden="true">T</span>
+                        </button>
                         <button class="speech-toggle" type="button" aria-label="Start dictation"
                                 data-tooltip="Microphone : Dictation" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true">

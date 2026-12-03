@@ -22,6 +22,20 @@
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script>
+            window.showAccessibleDialog = (dialog, dotNetReference, dialogName) => {
+                if (!dialog || dialog.open) return;
+                dialog.addEventListener('close', () => {
+                    if (!dialog.isConnected) return;
+                    dotNetReference.invokeMethodAsync('HandleAccessibleDialogClosed', dialogName)
+                        .catch(error => console.error('Could not update dialog state.', error));
+                }, { once: true });
+                dialog.showModal();
+            };
+
+            window.closeAccessibleDialog = (dialog) => {
+                if (dialog && dialog.open) dialog.close();
+            };
+
             window.animateJournalPageButton = (element) => {
                 if (!element || !element.animate) return;
                 element.animate(

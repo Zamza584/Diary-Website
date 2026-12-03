@@ -22,7 +22,7 @@
 
             @if (!string.IsNullOrWhiteSpace(ErrorMessage))
             {
-                <div class="auth-alert auth-alert-error" aria-live="polite">@ErrorMessage</div>
+                <div class="auth-alert auth-alert-error" role="alert">@ErrorMessage</div>
             }
 
             @if (Deleted)
@@ -37,18 +37,19 @@
                 <input type="hidden" name="returnUrl" value="@ReturnUrl">
                 <div class="auth-field">
                     <label for="email">Email</label>
-                    <input class="auth-input" type="email" name="email" id="email" @bind="Email"
-                           placeholder="you@example.com">
+                    <input class="auth-input" type="email" name="email" id="email" autocomplete="username" @bind="Email"
+                           required placeholder="you@example.com">
                 </div>
 
                 <div class="auth-field">
                     <label for="password">Password</label>
-                    <input class="auth-input" type="password" name="password" id="password" @bind="Password"
-                           placeholder="Enter your password">
+                    <input class="auth-input" type="password" name="password" id="password"
+                           autocomplete="current-password" @bind="Password"
+                           required placeholder="Enter your password">
                 </div>
 
                 <div class="auth-link-row">
-                    <a href="">Forgot password?</a>
+                    <a href="/contact">Need help signing in? Contact support.</a>
                 </div>
 
                 <div class="auth-actions">
