@@ -652,6 +652,38 @@
   background: #f7f8fb;
 }
 
+.legal-operator {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #c9d6ea;
+  border-left: 4px solid #325092;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f6fc 0%, #fff 100%);
+}
+
+.legal-operator-label {
+  margin: 0 0 0.35rem !important;
+  color: #325092 !important;
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.legal-operator h2 {
+  margin-top: 0;
+}
+
+.legal-operator p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-operator-email {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
 .legal-page-links {
   display: flex;
   flex-wrap: wrap;

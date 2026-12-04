@@ -2,33 +2,44 @@
 
 <PageTitle>Support Comfidiario</PageTitle>
 <SeoMetadata Title="Support Comfidiario"
-             Description="Learn how to support Comfidiario, a calm, private place to write."
+             Description="Help keep Comfidiario a calm, private place to write with a one-time $1 contribution."
              CanonicalPath="/donate" />
 
 <div class="auth-page login-page donate-page">
     <div class="auth-shell">
-        <section class="auth-card" aria-labelledby="donate-title">
-            <header class="auth-header">
-                <span class="auth-kicker">A note of thanks</span>
-                <h1 id="donate-title">Support Comfidiario</h1>
-                <p>
-                    Thank you for making room for Comfidiario in your day. This quiet journal is here to give your thoughts
-                    a softer place to land.
-                </p>
+        <section class="auth-card donate-card" aria-labelledby="donate-title">
+            <p class="donate-intro">Help us keep journaling free and accessible to everyone.</p>
+            <img class="donate-hero-art" src="/celestial-quill-journal.png"
+                 alt="An open journal and quill beneath a starry sky" width="768" height="768" />
+
+            <header class="donate-header">
+                <h1 id="donate-title">Every little contribution helps.</h1>
+                <p>Your support helps cover hosting, development, and maintenance.</p>
             </header>
 
-            <div class="donate-notice auth-note" role="status">
-                <h2>Donations aren't available yet</h2>
-                <p>
-                    Online contributions aren't set up right now. For now, using Comfidiario, sharing it with someone,
-                    or sending feedback is a wonderful way to support the project.
-                </p>
+            <div class="donate-option" aria-label="One-time contribution: $1">
+                <span class="donate-amount">$1</span>
+                <span class="donate-option-label">A little love</span>
             </div>
 
-            <div class="donate-actions">
-                <a class="auth-button auth-button-primary" href="/">Return to your diary</a>
-                <a class="auth-button auth-button-secondary" href="/about">About Comfidiario</a>
-            </div>
+            <a class="auth-button donate-paypal-button"
+               href="https://www.paypal.com/ncp/payment/KSJPTYVQ69PF8"
+               target="_blank"
+               rel="noopener noreferrer">
+                <svg class="donate-heart" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+                </svg>
+                Support with PayPal
+            </a>
+            <p class="donate-note">Secure checkout opens on PayPal.</p>
+
+            <section class="donate-qr" aria-labelledby="donate-qr-title">
+                <h2 id="donate-qr-title">Prefer to scan?</h2>
+                <p>Use your phone camera to open PayPal.</p>
+                <img src="/support-comfidiario-qr.png"
+                     alt="QR code for supporting Comfidiario with PayPal"
+                     width="500" height="573" />
+            </section>
         </section>
     </div>
 </div>

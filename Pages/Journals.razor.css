@@ -185,6 +185,12 @@
     color: #1a293f;
 }
 
+@media (min-width: 881px) {
+    .journal-theme-dialog {
+        width: min(700px, 100%);
+    }
+}
+
 .journal-dialog-overlay {
     position: fixed;
     z-index: 1200;

@@ -3,86 +3,100 @@
 
 <PageTitle>Cookie Policy | Comfidiario</PageTitle>
 <SeoMetadata Title="Cookie Policy | Comfidiario"
-             Description="Understand the cookies and browser storage used by Comfidiario."
+             Description="Learn about the cookies and browser storage Comfidiario uses."
              CanonicalPath="/cookies"
              Robots="index, follow" />
 
 <div class="legal-page">
     <article class="legal-document">
-        <p class="legal-eyebrow">Legal &amp; Privacy</p>
+        <p class="legal-eyebrow">Legal and privacy</p>
         <h1>Cookie Policy</h1>
-        <p class="legal-updated">Based on the current application configuration; deployment settings may affect cookie behavior.</p>
+        <p class="legal-updated">Last Updated: December 4, 2026</p>
 
         <section>
-            <h2>What the application uses</h2>
+            <h2>How cookies and browser storage are used</h2>
             <p>
-                The application uses cookies and browser storage for core functionality. It does not intentionally
-                use advertising cookies, analytics cookies, or session replay technology. Hosting and identity
-                providers may set or record their own security information under their own policies.
+                Comfidiario uses cookies for sign-in, session handling, and form security. It also uses browser
+                local storage for an unsigned journal. These are functional features; the application does
+                not include advertising cookies, behavioral analytics, or session-replay tools. There is no
+                cookie preference banner in the current app.
             </p>
         </section>
 
         <section>
-            <h2>Authentication cookie</h2>
+            <h2>Application cookies</h2>
+            <ul>
+                <li>
+                    <strong><code>NoteKeeping.Auth</code> — sign-in:</strong> keeps you signed in and carries
+                    a protected authentication ticket. It is HTTP-only, uses SameSite=Lax, is configured to
+                    require HTTPS in production, and has a persistent lifetime of up to seven days.
+                </li>
+                <li>
+                    <strong><code>NoteKeeping.Session</code> — server session:</strong> the app configures
+                    server-side session with a 30-minute idle timeout. Session data is held in server memory;
+                    journal text is not stored in this session. Session contents are cleared during sign-out
+                    and account deletion.
+                </li>
+                <li>
+                    <strong><code>NoteKeeping.External</code> — optional Google sign-in:</strong> used only
+                    when Google sign-in is configured, for the short external sign-in flow. It is HTTP-only,
+                    uses SameSite=Lax, is configured to require HTTPS in production, and has a five-minute
+                    lifetime.
+                </li>
+                <li>
+                    <strong>Antiforgery token:</strong> framework-managed cookie and form token help protect
+                    state-changing forms from cross-site request forgery. They do not contain journal text.
+                </li>
+            </ul>
             <p>
-                The application issues an HTTP-only authentication cookie to keep a signed-in session. Its
-                configured lifetime is up to seven days. The production configuration requires the cookie
-                to be sent over HTTPS and uses SameSite=Lax. The browser does not expose this HTTP-only
-                cookie to ordinary page scripts.
+                Cookie settings are controlled by the app and deployment environment. In production, the
+                authentication and session cookies require HTTPS; local development may follow the request
+                scheme. Framework-managed antiforgery settings may differ from the named cookies above.
             </p>
         </section>
 
         <section>
-            <h2>Session cookie</h2>
+            <h2>Local storage for unsigned journals</h2>
             <p>
-                The application configures a session cookie and a 30-minute session idle timeout. Its
-                Secure setting depends on the environment: HTTPS is required in production, while local
-                development follows the request scheme.
+                When you use a journal without signing in, Comfidiario saves its title, dates, page information,
+                and entry text in your browser's local storage under the key <code>anon-notebook</code>. This
+                is not a cookie and is not encrypted by the application. It stays in that browser until you
+                clear it; the app attempts to remove it when you sign in.
+            </p>
+            <p>
+                Anyone with access to the same browser profile or device may be able to access this data.
+                Clearing site storage in your browser removes the unsigned journal. Clearing authentication
+                cookies signs you out.
             </p>
         </section>
 
         <section>
-            <h2>Antiforgery tokens</h2>
+            <h2>Third-party requests</h2>
             <p>
-                Antiforgery tokens help protect state-changing forms, such as sign-in, sign-out, and account
-                deletion, from cross-site request forgery. They are security functionality, not analytics.
+                The app requests fonts from Google Fonts and the GSAP animation library from jsDelivr. These
+                are resource requests, not Comfidiario analytics cookies. The providers may receive ordinary
+                request information, such as your IP address, browser details, and the requested resource.
+                If you choose Google sign-in, your browser also connects to Google for authentication. When
+                you follow the support link, the browser opens PayPal, where PayPal's own cookies and privacy
+                practices apply.
+            </p>
+            <p>
+                Browser-based dictation may connect to the speech-recognition service provided by your browser
+                or device. See the <a href="/privacy">Privacy Policy</a> for more information about those
+                services and data transfers.
             </p>
         </section>
 
         <section>
-            <h2>Optional Google sign-in</h2>
+            <h2>Managing cookies and storage</h2>
             <p>
-                If Google sign-in is configured, the application uses a separate short-lived external
-                authentication cookie during the sign-in flow. Google may also process information under
-                its own policies.
+                You can clear or block cookies and local storage using your browser settings. Blocking
+                required cookies can prevent sign-in or secure form submissions. Clearing local storage
+                deletes an unsigned journal saved on that browser. Browser controls do not delete data already
+                held in an account database; see <a href="/privacy">Privacy Policy</a> for account deletion
+                and privacy requests.
             </p>
         </section>
-
-        <section>
-            <h2>Local storage and third-party resources</h2>
-            <p>
-                Anonymous journal content is stored in the browser's local storage under an application
-                storage key. This is browser storage, not a cookie. The application loads the GSAP animation
-                library from jsDelivr. The CDN receives standard browser request information when the script
-                is fetched. The application does not load advertising or analytics scripts; Google sign-in is
-                the only optional third-party identity provider and is active only when configured.
-            </p>
-        </section>
-
-        <section>
-            <h2>Managing browser storage</h2>
-            <p>
-                You can clear cookies and local storage through your browser settings. Clearing the
-                application's local storage removes anonymous journal data saved on that browser. Clearing
-                authentication cookies signs you out. Some features may not work as intended if required
-                security cookies or storage are blocked.
-            </p>
-        </section>
-
-        <p class="legal-note">
-            This page describes the application's source configuration. The operator should verify the
-            deployed configuration and any provider-set cookies before launch.
-        </p>
 
         <nav class="legal-page-links" aria-label="Other legal pages">
             <a href="/privacy">Privacy Policy</a>
