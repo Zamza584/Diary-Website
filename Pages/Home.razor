@@ -94,63 +94,36 @@ else
                     <div class="journal-area @(isFirstPage ? "first-page-font" : "") @(!isEditorReady ? "editor-loading" : "")"
                          name="note" contenteditable="true"
                          role="textbox" aria-label="Journal entry" aria-multiline="true"
-<<<<<<< HEAD
-                         data-placeholder="Write Something Interesting"
+                         aria-placeholder="Write Something Interesting" data-placeholder="Write Something Interesting"
                          @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown"
                          @onkeyup="UpdateFormattingStateAsync" @onmouseup="UpdateFormattingStateAsync"
                          @ref="editorRef" id="note-box"></div>
 
                     <div class="text-options">
-                        <div class="italic @(isItalicActive ? "is-active" : "")" role="button" tabindex="0"
-                             aria-label="Italic" aria-pressed="@isItalicActive"
-                             data-tooltip="I : Italic"
-                             @onmousedown:preventDefault="true" @onclick="ApplyItalic">
-                            <p>I</p>
-                        </div>
-                        <div class="bold @(isBoldActive ? "is-active" : "")" role="button" tabindex="0"
-                             aria-label="Bold" aria-pressed="@isBoldActive"
-                             data-tooltip="B : Bold" @onmousedown:preventDefault="true"
-                             @onclick="ApplyBold">
-                            <p>B</p>
-                        </div>
-                        <div class="underline @(isUnderlineActive ? "is-active" : "")" role="button" tabindex="0"
-                             aria-label="Underline" aria-pressed="@isUnderlineActive"
-                             data-tooltip="U : Underline"
-                             @onmousedown:preventDefault="true" @onclick="ApplyUnderline">
-                            <p>U</p>
-                        </div>
-                        <div class="title @(isTitleActive ? "is-active" : "")" role="button" tabindex="0"
-                             aria-label="Title" aria-pressed="@isTitleActive" @onmousedown:preventDefault="true"
-                             data-tooltip="T : Title"
-                             @onclick="ApplyTitle">
-                            <p>T</p>
-                        </div>
-=======
-                         aria-placeholder="Write Something Interesting" data-placeholder="Write Something Interesting"
-                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown" @ref="editorRef" id="note-box"></div>
-
-                    <div class="text-options">
-                        <button class="text-format-button italic" type="button" aria-label="Italic"
+                        <button class="text-format-button italic @(isItalicActive ? "is-active" : "")"
+                                type="button" aria-label="Italic" aria-pressed="@isItalicActive"
                                 data-tooltip="I : Italic" @onmousedown:preventDefault="true"
                                 @onclick="ApplyItalic">
                             <span aria-hidden="true">I</span>
                         </button>
-                        <button class="text-format-button bold" type="button" aria-label="Bold"
+                        <button class="text-format-button bold @(isBoldActive ? "is-active" : "")"
+                                type="button" aria-label="Bold" aria-pressed="@isBoldActive"
                                 data-tooltip="B : Bold" @onmousedown:preventDefault="true"
                                 @onclick="ApplyBold">
                             <span aria-hidden="true">B</span>
                         </button>
-                        <button class="text-format-button underline" type="button" aria-label="Underline"
+                        <button class="text-format-button underline @(isUnderlineActive ? "is-active" : "")"
+                                type="button" aria-label="Underline" aria-pressed="@isUnderlineActive"
                                 data-tooltip="U : Underline" @onmousedown:preventDefault="true"
                                 @onclick="ApplyUnderline">
                             <span aria-hidden="true">U</span>
                         </button>
-                        <button class="text-format-button title" type="button" aria-label="Title"
+                        <button class="text-format-button title @(isTitleActive ? "is-active" : "")"
+                                type="button" aria-label="Title" aria-pressed="@isTitleActive"
                                 data-tooltip="T : Title" @onmousedown:preventDefault="true"
                                 @onclick="ApplyTitle">
                             <span aria-hidden="true">T</span>
                         </button>
->>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
                         <button class="speech-toggle" type="button" aria-label="Start dictation"
                                 data-tooltip="Microphone : Dictation" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true">

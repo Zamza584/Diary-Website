@@ -607,20 +607,16 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-<<<<<<< HEAD
-.text-options > div.is-active {
+.text-options > .text-format-button.is-active {
   box-shadow: 0 0 0 2px rgba(50, 80, 146, 0.4), 0 0 8px rgba(50, 80, 146, 0.25);
 }
 
-.text-options > div::after,
-=======
 .text-options > .text-format-button:focus-visible {
   outline: 3px solid #325092;
   outline-offset: 3px;
 }
 
 .text-options > .text-format-button::after,
->>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
 .text-options > .speech-toggle::after {
   position: absolute;
   top: 50%;
@@ -721,7 +717,7 @@
     box-shadow: none;
   }
 
-  .text-options > div.is-active {
+  .text-options > .text-format-button.is-active {
     box-shadow: 0 0 0 3px rgba(50, 80, 146, 0.65), 0 0 12px rgba(50, 80, 146, 0.4);
   }
 }

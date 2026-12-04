@@ -185,6 +185,18 @@
     color: #1a293f;
 }
 
+.journal-dialog-overlay {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgb(26 41 63 / 45%);
+}
+
 .journal-dialog::backdrop {
     background: rgb(26 41 63 / 45%);
 }

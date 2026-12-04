@@ -208,11 +208,9 @@
     private string titleEditError = string.Empty;
     private string deleteJournalError = string.Empty;
     private bool isSavingTitle;
-<<<<<<< HEAD
     private Notebook? pendingThemeJournal;
     private string themeEditError = string.Empty;
     private bool isSavingTheme;
-=======
     private bool focusAddJournalButton;
     private ElementReference addJournalButtonRef;
     private ElementReference createJournalDialogRef;
@@ -256,7 +254,6 @@
 
         await InvokeAsync(StateHasChanged);
     }
->>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
 
     protected override async Task OnInitializedAsync()
     {
