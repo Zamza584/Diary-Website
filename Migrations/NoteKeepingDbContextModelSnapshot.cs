@@ -134,6 +134,10 @@ namespace NoteKeeping.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("TotalPages")
                         .HasColumnType("integer");
 

@@ -8,6 +8,8 @@
 @using NoteKeeping.Models
 @using NoteKeeping.Data
 
+@inject NoteKeeping.ThemeService ThemeService
+
 <PageTitle>My journals | NoteKeeping</PageTitle>
 <SeoMetadata Title="My journals | NoteKeeping"
              Description="Manage your private journals and continue writing in your personal diary."
@@ -20,6 +22,15 @@
 <main class="journal-library">
     <header class="journal-library-header">
         <h1>Journals</h1>
+        <label class="journal-theme-toggle">
+            <span>Use journal theme</span>
+            <input class="journal-theme-toggle-input" type="checkbox"
+                   aria-label="Use theme of this journal" @bind="ThemeService.UseJournalTheme" />
+            <span class="journal-theme-toggle-track" aria-hidden="true"></span>
+            <span class="journal-theme-toggle-state" aria-hidden="true">
+                @(ThemeService.UseJournalTheme ? "On" : "Off")
+            </span>
+        </label>
         <div class="journal-library-actions">
             <span class="journal-count" aria-live="polite">
                 @journals.Count @(journals.Count == 1 ? "journal" : "journals")
@@ -34,7 +45,11 @@
         @foreach (var journal in journals)
         {
             <div class="journal-entry">
-                <div class="journal-cover-item">
+                <button class="journal-theme-button" type="button" aria-label="@($"Choose theme for {journal.Title}")"
+                        title="Choose theme" @onclick="() => OpenThemeDialog(journal)">
+                    Theme
+                </button>
+                <div class="journal-cover-item theme-@GetThemeId(journal.Theme)">
                     @if (editingJournalId == journal.Id)
                     {
                         <div class="journal-cover-edit">
@@ -144,6 +159,39 @@
     </div>
 }
 
+@if (pendingThemeJournal is not null)
+{
+    <div class="journal-dialog-overlay" @onclick="CloseThemeDialog">
+        <section class="journal-dialog journal-theme-dialog" role="dialog" aria-modal="true"
+                 aria-labelledby="journal-theme-title" @onclick:stopPropagation="true">
+            <h2 id="journal-theme-title">Choose a theme</h2>
+            <p class="journal-theme-description">@pendingThemeJournal.Title</p>
+            @if (!string.IsNullOrWhiteSpace(themeEditError))
+            {
+                <p class="journal-edit-error" role="alert">@themeEditError</p>
+            }
+            <div class="journal-theme-options">
+                @foreach (var theme in GetThemeOptions())
+                {
+                    <button class="journal-theme-option @(GetThemeId(pendingThemeJournal.Theme) == theme.Value ? "selected" : "")"
+                            type="button" aria-pressed="@(GetThemeId(pendingThemeJournal.Theme) == theme.Value)"
+                            disabled="@isSavingTheme"
+                            @onclick="() => SaveJournalThemeAsync(theme.Value)">
+                        <span class="journal-theme-preview theme-preview-@theme.Value" aria-hidden="true">
+                            <span class="journal-theme-preview-title">My<br />Diary</span>
+                        </span>
+                        <span>@theme.Name</span>
+                    </button>
+                }
+            </div>
+            <div class="journal-dialog-actions">
+                <button class="journal-dialog-button secondary" type="button" @onclick="CloseThemeDialog"
+                        disabled="@isSavingTheme">Close</button>
+            </div>
+        </section>
+    </div>
+}
+
 @code {
     private const int MaximumJournals = 5;
 
@@ -160,6 +208,9 @@
     private string titleEditError = string.Empty;
     private string deleteJournalError = string.Empty;
     private bool isSavingTitle;
+    private Notebook? pendingThemeJournal;
+    private string themeEditError = string.Empty;
+    private bool isSavingTheme;
 
     protected override async Task OnInitializedAsync()
     {
@@ -380,6 +431,98 @@
         editingJournalId = journal.Id;
         editingTitle = journal.Title;
         titleEditError = string.Empty;
+    }
+
+    private static IEnumerable<(string Value, string Name)> GetThemeOptions()
+    {
+        yield return ("rose", "Rose");
+        yield return ("moonlit", "Moonlit");
+        yield return ("botanical", "Botanical");
+        yield return ("mountains", "Mountains");
+        yield return ("butterflies", "Butterflies");
+        yield return ("ocean", "Ocean");
+    }
+
+    private static string GetThemeId(string? theme) => theme switch
+    {
+        "rose" or "default" => "rose",
+        "moonlit" or "bedroom" => "moonlit",
+        "botanical" or "living" or "forest" => "botanical",
+        "mountains" or "study" => "mountains",
+        "butterflies" => "butterflies",
+        "ocean" => "ocean",
+        _ => "rose"
+    };
+
+    private static bool IsKnownTheme(string theme) => theme is
+        "rose" or "moonlit" or "botanical" or "mountains" or "butterflies" or "ocean";
+
+    private void OpenThemeDialog(Notebook journal)
+    {
+        pendingThemeJournal = journal;
+        themeEditError = string.Empty;
+    }
+
+    private void CloseThemeDialog()
+    {
+        if (isSavingTheme)
+        {
+            return;
+        }
+
+        pendingThemeJournal = null;
+        themeEditError = string.Empty;
+    }
+
+    private async Task SaveJournalThemeAsync(string theme)
+    {
+        var selectedJournal = pendingThemeJournal;
+        if (isSavingTheme || selectedJournal is null)
+        {
+            return;
+        }
+
+        if (!IsKnownTheme(theme))
+        {
+            throw new ArgumentOutOfRangeException(nameof(theme));
+        }
+
+        isSavingTheme = true;
+        themeEditError = string.Empty;
+        try
+        {
+            var journal = await DbContext.Notebooks.SingleOrDefaultAsync(
+                item => item.Id == selectedJournal.Id && item.UserAccountId == userAccountId);
+            if (journal is null)
+            {
+                themeEditError = "This journal could not be found. Refresh the page and try again.";
+                return;
+            }
+
+            var previousTheme = journal.Theme;
+            journal.Theme = theme;
+            try
+            {
+                await DbContext.SaveChangesAsync();
+                var listJournal = journals.SingleOrDefault(item => item.Id == journal.Id);
+                if (listJournal is not null)
+                {
+                    listJournal.Theme = theme;
+                }
+
+                pendingThemeJournal = null;
+            }
+            catch (DbUpdateException)
+            {
+                journal.Theme = previousTheme;
+                DbContext.Entry(journal).State = EntityState.Unchanged;
+                themeEditError = "The theme couldn't be saved. Please try again.";
+            }
+        }
+        finally
+        {
+            isSavingTheme = false;
+        }
     }
 
     private async Task HandleTitleKeyDownAsync(KeyboardEventArgs args)

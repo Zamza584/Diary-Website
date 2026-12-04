@@ -1,5 +1,6 @@
 ﻿@page "/"
 @page "/journals/{JournalId:int}"
+@implements IAsyncDisposable
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.EntityFrameworkCore
@@ -36,7 +37,7 @@
 else
 {
     <div class="theme-@Theme"
-         style="background-color: @ThemeService.BgColor; color: @ThemeService.TextColor; font-family: 'Georgia', serif; transition: background-color 0.5s, color 0.5s;">
+         style="background-color: @ThemeService.GetBgColor(Theme); color: @ThemeService.GetTextColor(Theme); font-family: 'Georgia', serif; transition: background-color 0.5s, color 0.5s;">
         <div class="journal-page-shell">
             <a class="logo" href="/about" aria-label="About Comfidiario">
                 <p aria-hidden="true">D</p>
@@ -44,7 +45,7 @@ else
             <div class="journal-section journal-section-main">
                 <header class="journal-header">
                     <div>
-                        <h1 style="color: @ThemeService.AccentColor;">@JournalHeading</h1>
+                        <h1 style="color: @ThemeService.GetAccentColor(Theme);">@JournalHeading</h1>
                     </div>
                     @* <div class="journal-toolbar">
                         <label class="theme-picker-label" for="journal-theme">Diary theme</label>
@@ -90,28 +91,35 @@ else
                         <span style="width: @NotebookProgress%"></span>
                     </div>
 
-                    <div class="journal-area @(isFirstPage ? "first-page-font" : "")" name="note" contenteditable="true"
+                    <div class="journal-area @(isFirstPage ? "first-page-font" : "") @(!isEditorReady ? "editor-loading" : "")"
+                         name="note" contenteditable="true"
                          role="textbox" aria-label="Journal entry" aria-multiline="true"
                          data-placeholder="Write Something Interesting"
-                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown" @ref="editorRef" id="note-box"></div>
+                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown"
+                         @onkeyup="UpdateFormattingStateAsync" @onmouseup="UpdateFormattingStateAsync"
+                         @ref="editorRef" id="note-box"></div>
 
                     <div class="text-options">
-                        <div class="italic" role="button" tabindex="0" aria-label="Italic"
+                        <div class="italic @(isItalicActive ? "is-active" : "")" role="button" tabindex="0"
+                             aria-label="Italic" aria-pressed="@isItalicActive"
                              data-tooltip="I : Italic"
                              @onmousedown:preventDefault="true" @onclick="ApplyItalic">
                             <p>I</p>
                         </div>
-                        <div class="bold" role="button" tabindex="0" aria-label="Bold"
+                        <div class="bold @(isBoldActive ? "is-active" : "")" role="button" tabindex="0"
+                             aria-label="Bold" aria-pressed="@isBoldActive"
                              data-tooltip="B : Bold" @onmousedown:preventDefault="true"
                              @onclick="ApplyBold">
                             <p>B</p>
                         </div>
-                        <div class="underline" role="button" tabindex="0" aria-label="Underline"
+                        <div class="underline @(isUnderlineActive ? "is-active" : "")" role="button" tabindex="0"
+                             aria-label="Underline" aria-pressed="@isUnderlineActive"
                              data-tooltip="U : Underline"
                              @onmousedown:preventDefault="true" @onclick="ApplyUnderline">
                             <p>U</p>
                         </div>
-                        <div class="title" role="button" tabindex="0" aria-label="Title" @onmousedown:preventDefault="true"
+                        <div class="title @(isTitleActive ? "is-active" : "")" role="button" tabindex="0"
+                             aria-label="Title" aria-pressed="@isTitleActive" @onmousedown:preventDefault="true"
                              data-tooltip="T : Title"
                              @onclick="ApplyTitle">
                             <p>T</p>
@@ -229,7 +237,9 @@ else
         ? 0
         : Math.Min(100, (notebook.CurrentPage / (double)notebook.TotalPages) * 100);
 
-    public string Theme => ThemeService.Theme;
+    public string Theme => notebook is { UserAccountId: > 0 }
+        ? (ThemeService.UseJournalTheme ? ThemeService.GetJournalThemeId(notebook.Theme) : "default")
+        : ThemeService.Theme;
     public string textValue = "";
     Notebook? notebook;
     Note? currentNote;
@@ -237,10 +247,15 @@ else
     private bool isSaving;
     private bool isSaved;
     private bool hasManualSave;
+    private bool isItalicActive;
+    private bool isBoldActive;
+    private bool isUnderlineActive;
+    private bool isTitleActive;
     private int savedResetSequence;
     private string? currentUserEmail;
     private bool hasLoadedAnonymousBrowserStorage;
     private bool editorContentNeedsSync = true;
+    private bool isEditorReady;
     private bool hasLoadedRoute;
     private int? loadedJournalId;
     private bool isNavigatingPage;
@@ -285,7 +300,7 @@ else
         }
 
         await SaveNote();
-        await InvokeAsync(StateHasChanged);
+        await UpdateFormattingStateAsync();
     }
 
     private async Task HandleEditorInput()
@@ -298,6 +313,35 @@ else
         }
 
         await SaveOnTyping();
+        await UpdateFormattingStateAsync();
+    }
+
+    private async Task UpdateFormattingStateAsync()
+    {
+        var formattingState = await JS.InvokeAsync<bool[]>(
+            "getContentEditableFormattingState", editorRef);
+
+        if (formattingState.Length < 4)
+        {
+            return;
+        }
+
+        var changed = isItalicActive != formattingState[0]
+            || isBoldActive != formattingState[1]
+            || isUnderlineActive != formattingState[2]
+            || isTitleActive != formattingState[3];
+
+        isItalicActive = formattingState[0];
+        isBoldActive = formattingState[1];
+        isUnderlineActive = formattingState[2];
+        isTitleActive = formattingState[3];
+
+        if (changed)
+        {
+            await InvokeAsync(StateHasChanged);
+            await JS.InvokeVoidAsync(
+                "syncFormattingButtonAnimation", editorRef, formattingState);
+        }
     }
 
     private async Task HandleThemeChange(ChangeEventArgs e)
@@ -395,6 +439,12 @@ else
             editorRef,
             ContentSanitizer.Sanitize(textValue),
             isFirstPage);
+
+        if (!isEditorReady)
+        {
+            isEditorReady = true;
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     private async void HandleAuthenticationStateChanged(Task<AuthenticationState> task)
@@ -533,6 +583,7 @@ else
         currentNote = null;
         textValue = string.Empty;
         editorContentNeedsSync = true;
+        isEditorReady = false;
         savedNotes = new List<Note>();
         currentUserEmail = null;
         DisplayName = string.Empty;
@@ -933,11 +984,19 @@ else
         await InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         typingSaveCancellation?.Cancel();
         ThemeService.OnThemeChanged -= OnThemeChangedHandler;
         AuthenticationStateProvider.AuthenticationStateChanged -= HandleAuthenticationStateChanged;
+
+        try
+        {
+            await JS.InvokeVoidAsync("stopFormattingButtonAnimation", editorRef);
+        }
+        catch (Microsoft.JSInterop.JSDisconnectedException)
+        {
+        }
     }
 
     private async Task OnThemeChangedHandler()

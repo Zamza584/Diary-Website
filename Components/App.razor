@@ -310,6 +310,89 @@
                 document.execCommand(command, false, format === 'title' ? 'h2' : undefined);
                 return element.innerHTML;
             };
+
+            window.getContentEditableFormattingState = (element) => {
+                const selection = window.getSelection();
+                if (!element || !selection || !selection.anchorNode ||
+                    !element.contains(selection.anchorNode)) {
+                    return [false, false, false, false];
+                }
+
+                let node = selection.anchorNode.nodeType === Node.ELEMENT_NODE
+                    ? selection.anchorNode
+                    : selection.anchorNode.parentElement;
+                let isTitle = false;
+                while (node && node !== element) {
+                    if (node.tagName === 'H2') {
+                        isTitle = true;
+                        break;
+                    }
+                    node = node.parentElement;
+                }
+
+                return [
+                    document.queryCommandState('italic'),
+                    document.queryCommandState('bold'),
+                    document.queryCommandState('underline'),
+                    isTitle
+                ];
+            };
+
+            const formattingButtonTweens = new WeakMap();
+
+            window.syncFormattingButtonAnimation = (element, activeStates) => {
+                const toolbar = element && element.parentElement
+                    ? element.parentElement.querySelector('.text-options')
+                    : null;
+                if (!toolbar || !window.gsap) return;
+
+                const buttons = Array.from(
+                    toolbar.querySelectorAll('.italic, .bold, .underline, .title'));
+                const previousTween = formattingButtonTweens.get(toolbar);
+                if (previousTween) {
+                    previousTween.kill();
+                    formattingButtonTweens.delete(toolbar);
+                }
+
+                window.gsap.set(buttons, { clearProps: 'boxShadow' });
+                const activeButtons = buttons.filter((button, index) => activeStates[index]);
+                if (!activeButtons.length ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                const tween = window.gsap.fromTo(
+                    activeButtons,
+                    { boxShadow: '0 0 0 2px rgba(50, 80, 146, 0.4), 0 0 8px rgba(50, 80, 146, 0.25)' },
+                    {
+                        boxShadow: '0 0 0 4px rgba(50, 80, 146, 0.75), 0 0 16px rgba(50, 80, 146, 0.5)',
+                        duration: 1.1,
+                        ease: 'sine.inOut',
+                        repeat: -1,
+                        yoyo: true
+                    }
+                );
+                formattingButtonTweens.set(toolbar, tween);
+            };
+
+            window.stopFormattingButtonAnimation = (element) => {
+                const toolbar = element && element.parentElement
+                    ? element.parentElement.querySelector('.text-options')
+                    : null;
+                if (!toolbar) return;
+
+                const tween = formattingButtonTweens.get(toolbar);
+                if (tween) {
+                    tween.kill();
+                    formattingButtonTweens.delete(toolbar);
+                }
+                if (window.gsap) {
+                    window.gsap.set(
+                        toolbar.querySelectorAll('.italic, .bold, .underline, .title'),
+                        { clearProps: 'boxShadow' }
+                    );
+                }
+            };
     </script>
 </body>
 

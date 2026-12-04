@@ -42,6 +42,7 @@ public class NoteKeepingDbContext : DbContext, IDataProtectionKeyContext
                     title => notebookTitleEncryption.Encrypt(title),
                     title => notebookTitleEncryption.Decrypt(title)))
                 .IsRequired();
+            entity.Property(n => n.Theme).IsRequired();
             entity.Property(n => n.Date)
                 .HasColumnType("timestamp without time zone")
                 .IsRequired();
