@@ -22,33 +22,39 @@
 
             @if (!string.IsNullOrWhiteSpace(ErrorMessage))
             {
-                <div class="auth-alert auth-alert-error" aria-live="polite">@ErrorMessage</div>
+                <div id="register-error" class="auth-alert auth-alert-error" role="alert">@ErrorMessage</div>
             }
 
             @if (!string.IsNullOrWhiteSpace(SuccessMessage))
             {
-                <div class="auth-alert auth-alert-success" aria-live="polite">@SuccessMessage</div>
+                <div class="auth-alert auth-alert-success" role="status">@SuccessMessage</div>
             }
 
-            <div class="auth-form">
+            <form class="auth-form" @onsubmit="RegisterAsync" @onsubmit:preventDefault="true" novalidate>
                 <div class="auth-field">
                     <label for="name">Name</label>
                     <input class="auth-input" type="text" name="name" id="name" @bind="Name"
-                           placeholder="Your display name">
+                           autocomplete="name" required placeholder="Your display name"
+                           aria-invalid="@(ErrorField == "name")"
+                           aria-describedby="@(ErrorField == "name" ? "register-error" : null)">
                 </div>
 
                 <div class="auth-field">
                     <label for="email">Email</label>
-                    <input class="auth-input" type="email" name="email" id="email" @bind="Email"
-                           placeholder="you@example.com">
+                    <input class="auth-input" type="email" name="email" id="email" autocomplete="email"
+                           @bind="Email" required placeholder="you@example.com"
+                           aria-invalid="@(ErrorField == "email")"
+                           aria-describedby="@(ErrorField == "email" ? "register-error" : null)">
                 </div>
 
                 <div class="auth-field">
                     <label for="password">Password</label>
                     <div class="auth-password-control">
                         <input class="auth-input" type="@(showPassword ? "text" : "password")" name="password"
-                               id="password" @bind="Password" autocomplete="new-password"
-                               placeholder="Create a password">
+                               id="password" @bind="Password" autocomplete="new-password" required minlength="12"
+                               placeholder="Create a password"
+                               aria-invalid="@(ErrorField == "password")"
+                               aria-describedby="@(ErrorField == "password" ? "register-error" : null)">
                         <button class="auth-password-toggle" type="button" aria-pressed="@showPassword"
                                 aria-label="@(showPassword ? "Hide password" : "Show password")"
                                 @onclick="() => showPassword = !showPassword">
@@ -61,8 +67,10 @@
                     <label for="confirm-password">Confirm password</label>
                     <div class="auth-password-control">
                         <input class="auth-input" type="@(showConfirmPassword ? "text" : "password")"
-                               name="confirmPassword" id="confirm-password" @bind="ConfirmPassword"
-                               autocomplete="new-password" placeholder="Re-enter your password">
+                               name="confirmPassword" id="confirm-password" @bind="ConfirmPassword" required
+                               autocomplete="new-password" placeholder="Re-enter your password"
+                               aria-invalid="@(ErrorField == "confirm-password")"
+                               aria-describedby="@(ErrorField == "confirm-password" ? "register-error" : null)">
                         <button class="auth-password-toggle" type="button" aria-pressed="@showConfirmPassword"
                                 aria-label="@(showConfirmPassword ? "Hide confirmation password" : "Show confirmation password")"
                                 @onclick="() => showConfirmPassword = !showConfirmPassword">
@@ -73,36 +81,41 @@
 
                 <div class="auth-field auth-consent">
                     <label class="consent-check">
-                        <input type="checkbox" @bind="AgeConfirmed" />
+                        <input id="age-confirmed" type="checkbox" @bind="AgeConfirmed" required
+                               aria-invalid="@(ErrorField == "age")"
+                               aria-describedby="@(ErrorField == "age" ? "register-error" : null)" />
                         <span>I confirm that I am at least 18 years old, or I have the valid consent of a parent or legal guardian.</span>
                     </label>
                 </div>
                 <div class="auth-field auth-consent">
                     <label class="consent-check">
-                        <input type="checkbox" @bind="PrivacyAccepted" />
+                        <input id="privacy-accepted" type="checkbox" @bind="PrivacyAccepted" required
+                               aria-invalid="@(ErrorField == "privacy")"
+                               aria-describedby="@(ErrorField == "privacy" ? "register-error" : null)" />
                         <span>I acknowledge the <a href="/privacy" target="_blank">Privacy Policy</a>.</span>
                     </label>
                 </div>
                 <div class="auth-field auth-consent">
                     <label class="consent-check">
-                        <input type="checkbox" @bind="TermsAccepted" />
+                        <input id="terms-accepted" type="checkbox" @bind="TermsAccepted" required
+                               aria-invalid="@(ErrorField == "terms")"
+                               aria-describedby="@(ErrorField == "terms" ? "register-error" : null)" />
                         <span>I acknowledge the <a href="/terms" target="_blank">Terms of Service</a>.</span>
                     </label>
                 </div>
                 <div class="auth-actions">
-                    <button class="auth-button auth-button-primary" type="button" @onclick="RegisterAsync"
-                            disabled="@IsSubmitting">Create
-                        account</button>
-                        <a class="auth-button auth-button-secondary" href="/login">Back to login</a>
-                    </div>
+                    <button class="auth-button auth-button-primary" type="submit"
+                            disabled="@IsSubmitting">Create account</button>
+                    <a class="auth-button auth-button-secondary" href="/login">Back to login</a>
                 </div>
-                <p class="auth-legal-links">
-                    By creating an account, you acknowledge the <a href="/privacy">Privacy Policy</a> and
-                    <a href="/terms">Terms of Service</a>.
-                </p>
-            </div>
+            </form>
+            <p class="auth-legal-links">
+                By creating an account, you acknowledge the <a href="/privacy">Privacy Policy</a> and
+                <a href="/terms">Terms of Service</a>.
+            </p>
         </div>
     </div>
+</div>
 
 @code {
     private string Name { get; set; } = string.Empty;
@@ -110,6 +123,7 @@
     private string Password { get; set; } = string.Empty;
     private string ConfirmPassword { get; set; } = string.Empty;
     private string ErrorMessage { get; set; } = string.Empty;
+    private string? ErrorField { get; set; }
     private string SuccessMessage { get; set; } = string.Empty;
     private bool showPassword;
     private bool showConfirmPassword;
@@ -130,11 +144,33 @@
         try
         {
             SuccessMessage = string.Empty;
+            ErrorField = null;
 
-            if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Email) ||
-                string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(ConfirmPassword))
+            if (string.IsNullOrWhiteSpace(Name))
             {
-                ErrorMessage = "Please complete all fields.";
+                ErrorField = "name";
+                ErrorMessage = "Please enter your name.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(Email))
+            {
+                ErrorField = "email";
+                ErrorMessage = "Please enter your email address.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(Password))
+            {
+                ErrorField = "password";
+                ErrorMessage = "Please enter a password.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(ConfirmPassword))
+            {
+                ErrorField = "confirm-password";
+                ErrorMessage = "Please confirm your password.";
                 return;
             }
 
@@ -146,36 +182,42 @@
                 var mailAddress = new MailAddress(normalizedEmail);
                 if (mailAddress.Address != normalizedEmail)
                 {
+                    ErrorField = "email";
                     ErrorMessage = "Please enter a valid email address.";
                     return;
                 }
             }
             catch
             {
+                ErrorField = "email";
                 ErrorMessage = "Please enter a valid email address.";
                 return;
             }
 
             if (Password.Length < 12)
             {
+                ErrorField = "password";
                 ErrorMessage = "Password must be at least 12 characters long.";
                 return;
             }
 
             if (!AgeConfirmed)
             {
+                ErrorField = "age";
                 ErrorMessage = "You must confirm your age and, if applicable, guardian consent.";
                 return;
             }
 
             if (!PrivacyAccepted || !TermsAccepted)
             {
+                ErrorField = PrivacyAccepted ? "terms" : "privacy";
                 ErrorMessage = "Please acknowledge the Privacy Policy and Terms of Service.";
                 return;
             }
 
             if (!string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
             {
+                ErrorField = "confirm-password";
                 ErrorMessage = "Passwords do not match.";
                 return;
             }
@@ -186,6 +228,7 @@
 
             if (exists)
             {
+                ErrorField = "email";
                 ErrorMessage = "That email is already registered.";
                 return;
             }
@@ -209,6 +252,7 @@
 
             SuccessMessage = "Account created successfully.";
             ErrorMessage = string.Empty;
+            ErrorField = null;
 
             Name = string.Empty;
             Email = string.Empty;

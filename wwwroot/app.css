@@ -22,6 +22,10 @@
   --auth-error-text: #8f2d22;
 }
 
+:where(input, textarea, [contenteditable="true"]) {
+  caret-color: var(--auth-accent-strong);
+}
+
 /* ============================
     Home styles
    ============================ */
@@ -259,9 +263,13 @@
 }
 
 .auth-input:focus {
-  outline: none;
   border-color: var(--auth-accent);
   box-shadow: 0 0 0 4px rgba(50, 80, 146, 0.12);
+}
+
+.auth-input:focus-visible {
+  outline: 3px solid var(--auth-accent-strong);
+  outline-offset: 2px;
 }
 
 .auth-password-control {
@@ -690,13 +698,13 @@
 }
 
 @media (max-width: 560px) {
-  .page.journal-home > main {
+  .page.journal-home .page-content > main {
     width: 100%;
     max-width: 100%;
     min-width: 0;
   }
 
-  .page.journal-home > main > .content {
+  .page.journal-home .page-content > main > .content {
     width: 100%;
     min-width: 0;
   }

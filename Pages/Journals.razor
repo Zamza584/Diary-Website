@@ -4,9 +4,11 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using Microsoft.EntityFrameworkCore
 @using NoteKeeping.Models
 @using NoteKeeping.Data
+@implements IDisposable
 
 @inject NoteKeeping.ThemeService ThemeService
 
@@ -18,8 +20,9 @@
 
 @inject NoteKeepingDbContext DbContext
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
 
-<main class="journal-library">
+<div class="journal-library">
     <header class="journal-library-header">
         <h1>Journals</h1>
         <label class="journal-theme-toggle">
@@ -35,7 +38,8 @@
             <span class="journal-count" aria-live="polite">
                 @journals.Count @(journals.Count == 1 ? "journal" : "journals")
             </span>
-            <button class="add-journal" type="button" @onclick="OpenCreateJournalDialog" disabled="@isAddingJournal">
+            <button class="add-journal" type="button" @ref="addJournalButtonRef"
+                    @onclick="OpenCreateJournalDialog" disabled="@isAddingJournal">
                 <span>Add New</span>
             </button>
         </div>
@@ -92,71 +96,67 @@
     {
         <p class="journal-edit-error" role="alert">@titleEditError</p>
     }
-</main>
+</div>
 
 @if (isCreateJournalDialogOpen)
 {
-    <div class="journal-dialog-overlay" @onclick="CloseCreateJournalDialog">
-        <section class="journal-dialog" role="dialog" aria-modal="true" aria-labelledby="create-journal-title"
-                 @onclick:stopPropagation="true">
-            @if (journals.Count >= MaximumJournals)
+    <dialog class="journal-dialog" aria-modal="true" aria-labelledby="create-journal-title"
+            @ref="createJournalDialogRef">
+        @if (journals.Count >= MaximumJournals)
+        {
+            <h2 id="create-journal-title">Journal limit reached</h2>
+            <p>You can create up to @MaximumJournals journals. To help Comfidiario grow, visit the support page.</p>
+            <div class="journal-dialog-actions">
+                <a class="journal-dialog-button primary journal-support-link" href="/donate">
+                    Support Comfidiario
+                </a>
+                <button class="journal-dialog-button secondary" type="button" @onclick="CloseCreateJournalDialog">
+                    Close
+                </button>
+            </div>
+        }
+        else
+        {
+            <h2 id="create-journal-title">Create a journal</h2>
+            <label for="new-journal-title">Journal title</label>
+            <input id="new-journal-title" class="journal-dialog-input" autofocus @bind="newJournalTitle"
+                   @bind:event="oninput" @onkeydown="HandleCreateJournalKeyDownAsync"
+                   @onkeydown:stopPropagation="true" />
+            @if (!string.IsNullOrWhiteSpace(createJournalError))
             {
-                <h2 id="create-journal-title">Journal limit reached</h2>
-                <p>You can create up to @MaximumJournals journals. To help Comfidiario grow, visit the support page.</p>
-                <div class="journal-dialog-actions">
-                    <a class="journal-dialog-button primary journal-support-link" href="/donate">
-                        Support Comfidiario
-                    </a>
-                    <button class="journal-dialog-button secondary" type="button" @onclick="CloseCreateJournalDialog">
-                        Close
-                    </button>
-                </div>
+                <p class="journal-edit-error" role="alert">@createJournalError</p>
             }
-            else
-            {
-                <h2 id="create-journal-title">Create a journal</h2>
-                <label for="new-journal-title">Journal title</label>
-                <input id="new-journal-title" class="journal-dialog-input" autofocus @bind="newJournalTitle"
-                       @bind:event="oninput" @onkeydown="HandleCreateJournalKeyDownAsync"
-                       @onkeydown:stopPropagation="true" />
-                @if (!string.IsNullOrWhiteSpace(createJournalError))
-                {
-                    <p class="journal-edit-error" role="alert">@createJournalError</p>
-                }
-                <div class="journal-dialog-actions">
-                    <button class="journal-dialog-button secondary" type="button" @onclick="CloseCreateJournalDialog"
-                            disabled="@isAddingJournal">Cancel</button>
-                    <button class="journal-dialog-button primary" type="button" @onclick="CreateJournalAsync"
-                            disabled="@isAddingJournal">
-                        @(isAddingJournal ? "Creating..." : "Create journal")
-                    </button>
-                </div>
-            }
-        </section>
-    </div>
+            <div class="journal-dialog-actions">
+                <button class="journal-dialog-button secondary" type="button" @onclick="CloseCreateJournalDialog"
+                        disabled="@isAddingJournal">Cancel</button>
+                <button class="journal-dialog-button primary" type="button" @onclick="CreateJournalAsync"
+                        disabled="@isAddingJournal">
+                    @(isAddingJournal ? "Creating..." : "Create journal")
+                </button>
+            </div>
+        }
+    </dialog>
 }
 
 @if (pendingDeleteJournal is not null)
 {
-    <div class="journal-dialog-overlay" @onclick="CloseDeleteJournalDialog">
-        <section class="journal-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-journal-title"
-                 @onclick:stopPropagation="true">
-            <h2 id="delete-journal-title">Delete journal?</h2>
-            <p>Delete "@pendingDeleteJournal.Title" and all its pages?</p>
-            @if (!string.IsNullOrWhiteSpace(deleteJournalError))
-            {
-                <p class="journal-edit-error" role="alert">@deleteJournalError</p>
-            }
-            <div class="journal-dialog-actions">
-                <button class="journal-dialog-button secondary" type="button" @onclick="CloseDeleteJournalDialog"
-                        disabled="@isDeletingJournal">Cancel</button>
-                <button class="journal-dialog-button danger" type="button" @onclick="ConfirmDeleteJournalAsync"
-                        disabled="@isDeletingJournal">
-                    @(isDeletingJournal ? "Deleting..." : "Delete journal")
-                </button>
-            </div>
-        </section>
-    </div>
+    <dialog class="journal-dialog" aria-modal="true" aria-labelledby="delete-journal-title"
+            @ref="deleteJournalDialogRef">
+        <h2 id="delete-journal-title">Delete journal?</h2>
+        <p>Delete "@pendingDeleteJournal.Title" and all its pages?</p>
+        @if (!string.IsNullOrWhiteSpace(deleteJournalError))
+        {
+            <p class="journal-edit-error" role="alert">@deleteJournalError</p>
+        }
+        <div class="journal-dialog-actions">
+            <button class="journal-dialog-button secondary" type="button" autofocus
+                    @onclick="CloseDeleteJournalDialog" disabled="@isDeletingJournal">Cancel</button>
+            <button class="journal-dialog-button danger" type="button" @onclick="ConfirmDeleteJournalAsync"
+                    disabled="@isDeletingJournal">
+                @(isDeletingJournal ? "Deleting..." : "Delete journal")
+            </button>
+        </div>
+    </dialog>
 }
 
 @if (pendingThemeJournal is not null)
@@ -208,9 +208,55 @@
     private string titleEditError = string.Empty;
     private string deleteJournalError = string.Empty;
     private bool isSavingTitle;
+<<<<<<< HEAD
     private Notebook? pendingThemeJournal;
     private string themeEditError = string.Empty;
     private bool isSavingTheme;
+=======
+    private bool focusAddJournalButton;
+    private ElementReference addJournalButtonRef;
+    private ElementReference createJournalDialogRef;
+    private ElementReference deleteJournalDialogRef;
+    private DotNetObjectReference<Journals>? dotNetReference;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        dotNetReference ??= DotNetObjectReference.Create(this);
+
+        if (isCreateJournalDialogOpen)
+        {
+            await JS.InvokeVoidAsync("showAccessibleDialog", createJournalDialogRef, dotNetReference, "create");
+        }
+
+        if (pendingDeleteJournal is not null)
+        {
+            await JS.InvokeVoidAsync("showAccessibleDialog", deleteJournalDialogRef, dotNetReference, "delete");
+        }
+
+        if (focusAddJournalButton)
+        {
+            focusAddJournalButton = false;
+            await addJournalButtonRef.FocusAsync();
+        }
+    }
+
+    [JSInvokable]
+    public async Task HandleAccessibleDialogClosed(string dialogName)
+    {
+        if (dialogName == "create")
+        {
+            isCreateJournalDialogOpen = false;
+            createJournalError = string.Empty;
+        }
+        else if (dialogName == "delete")
+        {
+            pendingDeleteJournal = null;
+            deleteJournalError = string.Empty;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+>>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
 
     protected override async Task OnInitializedAsync()
     {
@@ -276,13 +322,14 @@
         isCreateJournalDialogOpen = true;
     }
 
-    private void CloseCreateJournalDialog()
+    private async Task CloseCreateJournalDialog()
     {
         if (isAddingJournal)
         {
             return;
         }
 
+        await JS.InvokeVoidAsync("closeAccessibleDialog", createJournalDialogRef);
         isCreateJournalDialogOpen = false;
         createJournalError = string.Empty;
     }
@@ -292,10 +339,6 @@
         if (args.Key == "Enter")
         {
             await CreateJournalAsync();
-        }
-        else if (args.Key == "Escape")
-        {
-            CloseCreateJournalDialog();
         }
     }
 
@@ -355,6 +398,7 @@
             await DbContext.SaveChangesAsync();
             journals.Add(journal);
             journals = journals.OrderBy(j => j.Date).ThenBy(j => j.Id).ToList();
+            await JS.InvokeVoidAsync("closeAccessibleDialog", createJournalDialogRef);
             isCreateJournalDialogOpen = false;
             createJournalError = string.Empty;
         }
@@ -374,13 +418,14 @@
         deleteJournalError = string.Empty;
     }
 
-    private void CloseDeleteJournalDialog()
+    private async Task CloseDeleteJournalDialog()
     {
         if (isDeletingJournal)
         {
             return;
         }
 
+        await JS.InvokeVoidAsync("closeAccessibleDialog", deleteJournalDialogRef);
         pendingDeleteJournal = null;
         deleteJournalError = string.Empty;
     }
@@ -401,7 +446,9 @@
             if (ownedJournal is null)
             {
                 journals.Remove(journal);
+                await JS.InvokeVoidAsync("closeAccessibleDialog", deleteJournalDialogRef);
                 pendingDeleteJournal = null;
+                focusAddJournalButton = true;
                 return;
             }
 
@@ -412,8 +459,10 @@
             {
                 editingJournalId = null;
             }
+            await JS.InvokeVoidAsync("closeAccessibleDialog", deleteJournalDialogRef);
             pendingDeleteJournal = null;
             deleteJournalError = string.Empty;
+            focusAddJournalButton = true;
         }
         catch (DbUpdateException)
         {
@@ -587,5 +636,10 @@
         {
             isSavingTitle = false;
         }
+    }
+
+    public void Dispose()
+    {
+        dotNetReference?.Dispose();
     }
 }

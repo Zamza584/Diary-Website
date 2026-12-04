@@ -577,36 +577,50 @@
   z-index: 10;
 }
 
-.text-options div {
+.text-options .text-format-button {
   background-color: #7b1c1c;
   width: 56px;
   height: 56px;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 10px;
   margin-bottom: 10px;
+  font: inherit;
+  color: #fff;
+  cursor: pointer;
 }
 
-.text-options > div,
+.text-options > .text-format-button,
 .text-options > .speech-toggle {
   position: relative;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.text-options > div:hover,
-.text-options > div:focus-visible,
+.text-options > .text-format-button:hover,
+.text-options > .text-format-button:focus-visible,
 .text-options > .speech-toggle:hover,
 .text-options > .speech-toggle:focus-visible {
   transform: translateX(-3px) scale(1.04);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
+<<<<<<< HEAD
 .text-options > div.is-active {
   box-shadow: 0 0 0 2px rgba(50, 80, 146, 0.4), 0 0 8px rgba(50, 80, 146, 0.25);
 }
 
 .text-options > div::after,
+=======
+.text-options > .text-format-button:focus-visible {
+  outline: 3px solid #325092;
+  outline-offset: 3px;
+}
+
+.text-options > .text-format-button::after,
+>>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
 .text-options > .speech-toggle::after {
   position: absolute;
   top: 50%;
@@ -628,8 +642,8 @@
   visibility: hidden;
 }
 
-.text-options > div:hover::after,
-.text-options > div:focus-visible::after,
+.text-options > .text-format-button:hover::after,
+.text-options > .text-format-button:focus-visible::after,
 .text-options > .speech-toggle:hover::after,
 .text-options > .speech-toggle:focus-visible::after {
   opacity: 1;
@@ -682,15 +696,14 @@
   display: none;
 }
 
-.text-options p {
+.text-options .text-format-button span {
   color: white;
-  margin: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .text-options > div,
+  .text-options > .text-format-button,
   .text-options > .speech-toggle,
-  .text-options > div::after,
+  .text-options > .text-format-button::after,
   .text-options > .speech-toggle::after,
   .journal-date-input-container::after {
     transition: none;
@@ -700,8 +713,8 @@
     transform: translate(-50%, 0);
   }
 
-  .text-options > div:hover,
-  .text-options > div:focus-visible,
+  .text-options > .text-format-button:hover,
+  .text-options > .text-format-button:focus-visible,
   .text-options > .speech-toggle:hover,
   .text-options > .speech-toggle:focus-visible {
     transform: none;
@@ -876,7 +889,7 @@
     margin-top: 8px;
   }
 
-  .text-options div {
+  .text-options .text-format-button {
     width: 44px;
     height: 44px;
     margin-bottom: 0;
@@ -888,7 +901,7 @@
     margin-bottom: 0;
   }
 
-  .text-options > div::after,
+  .text-options > .text-format-button::after,
   .text-options > .speech-toggle::after {
     top: auto;
     right: 50%;
@@ -897,8 +910,8 @@
     transform: translate(50%, 4px);
   }
 
-  .text-options > div:hover::after,
-  .text-options > div:focus-visible::after,
+  .text-options > .text-format-button:hover::after,
+  .text-options > .text-format-button:focus-visible::after,
   .text-options > .speech-toggle:hover::after,
   .text-options > .speech-toggle:focus-visible::after {
     transform: translate(50%, 0);
@@ -1100,7 +1113,8 @@
   .journal-area:focus {
     border: 1px solid rgba(123, 28, 28, 0.32);
     box-shadow: 0 0 0 3px rgba(123, 28, 28, 0.07);
-    outline: none;
+    outline: 3px solid #325092;
+    outline-offset: 2px;
   }
 
   .first-page-font {
@@ -1115,7 +1129,7 @@
     border-top: 1px solid rgba(123, 28, 28, 0.1);
   }
 
-  .text-options > div,
+  .text-options > .text-format-button,
   .text-options .speech-toggle {
     flex: 0 0 44px;
     width: 44px;
@@ -1176,7 +1190,7 @@
     gap: 6px;
   }
 
-  .text-options > div,
+  .text-options > .text-format-button,
   .text-options .speech-toggle {
     flex-basis: 42px;
     width: 42px;
@@ -1204,7 +1218,7 @@
     margin-left: auto;
   }
 
-  .text-options > div,
+  .text-options > .text-format-button,
   .text-options .speech-toggle {
     width: 100%;
     min-width: 0;

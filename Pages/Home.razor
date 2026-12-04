@@ -94,6 +94,7 @@ else
                     <div class="journal-area @(isFirstPage ? "first-page-font" : "") @(!isEditorReady ? "editor-loading" : "")"
                          name="note" contenteditable="true"
                          role="textbox" aria-label="Journal entry" aria-multiline="true"
+<<<<<<< HEAD
                          data-placeholder="Write Something Interesting"
                          @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown"
                          @onkeyup="UpdateFormattingStateAsync" @onmouseup="UpdateFormattingStateAsync"
@@ -124,6 +125,32 @@ else
                              @onclick="ApplyTitle">
                             <p>T</p>
                         </div>
+=======
+                         aria-placeholder="Write Something Interesting" data-placeholder="Write Something Interesting"
+                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown" @ref="editorRef" id="note-box"></div>
+
+                    <div class="text-options">
+                        <button class="text-format-button italic" type="button" aria-label="Italic"
+                                data-tooltip="I : Italic" @onmousedown:preventDefault="true"
+                                @onclick="ApplyItalic">
+                            <span aria-hidden="true">I</span>
+                        </button>
+                        <button class="text-format-button bold" type="button" aria-label="Bold"
+                                data-tooltip="B : Bold" @onmousedown:preventDefault="true"
+                                @onclick="ApplyBold">
+                            <span aria-hidden="true">B</span>
+                        </button>
+                        <button class="text-format-button underline" type="button" aria-label="Underline"
+                                data-tooltip="U : Underline" @onmousedown:preventDefault="true"
+                                @onclick="ApplyUnderline">
+                            <span aria-hidden="true">U</span>
+                        </button>
+                        <button class="text-format-button title" type="button" aria-label="Title"
+                                data-tooltip="T : Title" @onmousedown:preventDefault="true"
+                                @onclick="ApplyTitle">
+                            <span aria-hidden="true">T</span>
+                        </button>
+>>>>>>> fe60622c0e73cbdfcfe1700757555d97e79b58a9
                         <button class="speech-toggle" type="button" aria-label="Start dictation"
                                 data-tooltip="Microphone : Dictation" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -2,13 +2,16 @@
 @inject NavigationManager Navigation
 
 <div class="page @(IsJournalPage ? "journal-home" : string.Empty)">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div>
 @* logo *@
     </div>
-    <main>
-        <article class="content">
-            @Body
-        </article>
+    <div class="page-content">
+        <main id="main-content" tabindex="-1">
+            <div class="content">
+                @Body
+            </div>
+        </main>
         <footer class="site-footer">
             <span>&copy; @DateTime.UtcNow.Year Comfidiario</span>
             <nav aria-label="Legal and support">
@@ -18,7 +21,7 @@
                 <a href="/contact">Contact &amp; Support</a>
             </nav>
         </footer>
-    </main>
+    </div>
     <div class="sidebar">
         <NavMenu />
     </div>
