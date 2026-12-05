@@ -44,6 +44,37 @@
                 );
             };
 
+            const journalPlaceholderTweens = new WeakMap();
+
+            window.animateJournalPlaceholder = (element) => {
+                if (!element || !window.gsap) return;
+
+                journalPlaceholderTweens.get(element)?.kill();
+                const text = element.getAttribute('aria-placeholder') || '';
+                if (!text || element.textContent.trim()) return;
+
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    element.dataset.placeholder = text;
+                    return;
+                }
+
+                element.dataset.placeholder = '';
+                const progress = { characters: 0 };
+                const tween = window.gsap.to(progress, {
+                    characters: text.length,
+                    duration: 1.3,
+                    ease: 'none',
+                    onUpdate: () => {
+                        element.dataset.placeholder = text.slice(0, Math.round(progress.characters));
+                    },
+                    onComplete: () => {
+                        element.dataset.placeholder = text;
+                        journalPlaceholderTweens.delete(element);
+                    }
+                });
+                journalPlaceholderTweens.set(element, tween);
+            };
+
             window.animateMoreButton = (element) => {
                 if (!element || !window.gsap) return;
                 window.gsap.fromTo(element, { scale: 0.94 }, {
@@ -302,6 +333,17 @@
                 element.addEventListener('drop', (event) => event.preventDefault());
             };
 
+            const isSelectionInJournalTitle = (element, selection) => {
+                let node = selection.anchorNode.nodeType === Node.ELEMENT_NODE
+                    ? selection.anchorNode
+                    : selection.anchorNode.parentElement;
+                while (node && node !== element) {
+                    if (node.tagName === 'H2') return true;
+                    node = node.parentElement;
+                }
+                return false;
+            };
+
             window.formatContentEditableSelection = (element, format) => {
                 if (!element) return null;
 
@@ -320,8 +362,11 @@
                 const command = commands[format];
                 if (!command) return null;
 
+                const block = format === 'title'
+                    ? (isSelectionInJournalTitle(element, selection) ? 'p' : 'h2')
+                    : undefined;
                 element.focus();
-                document.execCommand(command, false, format === 'title' ? 'h2' : undefined);
+                document.execCommand(command, false, block);
                 return element.innerHTML;
             };
 
@@ -332,17 +377,7 @@
                     return [false, false, false, false];
                 }
 
-                let node = selection.anchorNode.nodeType === Node.ELEMENT_NODE
-                    ? selection.anchorNode
-                    : selection.anchorNode.parentElement;
-                let isTitle = false;
-                while (node && node !== element) {
-                    if (node.tagName === 'H2') {
-                        isTitle = true;
-                        break;
-                    }
-                    node = node.parentElement;
-                }
+                const isTitle = isSelectionInJournalTitle(element, selection);
 
                 return [
                     document.queryCommandState('italic'),

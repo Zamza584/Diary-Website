@@ -86,42 +86,36 @@ else
                           
                         </div>
                     </div>
-                    <div class="progress-bar" role="progressbar" aria-label="Notebook progress"
-                         aria-valuemin="0" aria-valuemax="100" aria-valuenow="@NotebookProgress">
+                    <div class="progress-bar" role="progressbar" aria-label="Notebook progress" aria-valuemin="0"
+                         aria-valuemax="100" aria-valuenow="@NotebookProgress">
                         <span style="width: @NotebookProgress%"></span>
                     </div>
 
                     <div class="journal-area @(isFirstPage ? "first-page-font" : "") @(!isEditorReady ? "editor-loading" : "")"
-                         name="note" contenteditable="true"
-                         role="textbox" aria-label="Journal entry" aria-multiline="true"
-                         aria-placeholder="Write Something Interesting" data-placeholder="Write Something Interesting"
-                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown"
-                         @onkeyup="UpdateFormattingStateAsync" @onmouseup="UpdateFormattingStateAsync"
-                         @ref="editorRef" id="note-box"></div>
+                         name="note" contenteditable="true" role="textbox" aria-label="Journal entry" aria-multiline="true"
+                         aria-placeholder="Write Something Interesting..." data-placeholder="Write Something Interesting..."
+                         @oninput="HandleEditorInput" @onkeydown="HandleNoteKeyDown" @onkeyup="UpdateFormattingStateAsync"
+                         @onmouseup="UpdateFormattingStateAsync" @ref="editorRef" id="note-box"></div>
 
                     <div class="text-options">
-                        <button class="text-format-button italic @(isItalicActive ? "is-active" : "")"
-                                type="button" aria-label="Italic" aria-pressed="@isItalicActive"
-                                data-tooltip="I : Italic" @onmousedown:preventDefault="true"
-                                @onclick="ApplyItalic">
+                        <button class="text-format-button italic @(isItalicActive ? "is-active" : "")" type="button"
+                                aria-label="Italic" aria-pressed="@isItalicActive" data-tooltip="I : Italic"
+                                @onmousedown:preventDefault="true" @onclick="ApplyItalic">
                             <span aria-hidden="true">I</span>
                         </button>
-                        <button class="text-format-button bold @(isBoldActive ? "is-active" : "")"
-                                type="button" aria-label="Bold" aria-pressed="@isBoldActive"
-                                data-tooltip="B : Bold" @onmousedown:preventDefault="true"
-                                @onclick="ApplyBold">
+                        <button class="text-format-button bold @(isBoldActive ? "is-active" : "")" type="button"
+                                aria-label="Bold" aria-pressed="@isBoldActive" data-tooltip="B : Bold"
+                                @onmousedown:preventDefault="true" @onclick="ApplyBold">
                             <span aria-hidden="true">B</span>
                         </button>
-                        <button class="text-format-button underline @(isUnderlineActive ? "is-active" : "")"
-                                type="button" aria-label="Underline" aria-pressed="@isUnderlineActive"
-                                data-tooltip="U : Underline" @onmousedown:preventDefault="true"
-                                @onclick="ApplyUnderline">
+                        <button class="text-format-button underline @(isUnderlineActive ? "is-active" : "")" type="button"
+                                aria-label="Underline" aria-pressed="@isUnderlineActive" data-tooltip="U : Underline"
+                                @onmousedown:preventDefault="true" @onclick="ApplyUnderline">
                             <span aria-hidden="true">U</span>
                         </button>
-                        <button class="text-format-button title @(isTitleActive ? "is-active" : "")"
-                                type="button" aria-label="Title" aria-pressed="@isTitleActive"
-                                data-tooltip="T : Title" @onmousedown:preventDefault="true"
-                                @onclick="ApplyTitle">
+                        <button class="text-format-button title @(isTitleActive ? "is-active" : "")" type="button"
+                                aria-label="Title" aria-pressed="@isTitleActive" data-tooltip="T : Title"
+                                @onmousedown:preventDefault="true" @onclick="ApplyTitle">
                             <span aria-hidden="true">T</span>
                         </button>
                         <button class="speech-toggle" type="button" aria-label="Start dictation"
@@ -367,6 +361,8 @@ else
         }
 
         await LoadNotebookForCurrentUserAsync();
+        await ThemeService.SetActiveJournalTheme(
+            JournalId.HasValue && notebook is null ? null : Theme);
         loadedJournalId = JournalId;
         hasLoadedRoute = true;
     }
@@ -439,6 +435,7 @@ else
             editorRef,
             ContentSanitizer.Sanitize(textValue),
             isFirstPage);
+        await JS.InvokeVoidAsync("animateJournalPlaceholder", editorRef);
 
         if (!isEditorReady)
         {

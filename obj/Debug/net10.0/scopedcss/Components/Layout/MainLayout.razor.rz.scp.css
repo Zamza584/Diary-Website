@@ -68,6 +68,18 @@ main[b-iysa7z3inu] {
   font-size: 0.85rem;
 }
 
+.site-footer.journal-footer[b-iysa7z3inu] {
+  color: var(--journal-footer-foreground);
+  background:
+    linear-gradient(110deg, var(--journal-footer-background), color-mix(in srgb, var(--journal-footer-background), var(--journal-footer-accent) 8%));
+  border-top: 3px solid var(--journal-footer-accent);
+  box-shadow: inset 0 10px 24px -24px var(--journal-footer-shadow);
+  transition:
+    color 0.35s ease,
+    background 0.35s ease,
+    border-color 0.35s ease;
+}
+
 .site-footer nav[b-iysa7z3inu] {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +89,11 @@ main[b-iysa7z3inu] {
 .site-footer a[b-iysa7z3inu] {
   color: #243d75;
   text-underline-offset: 0.18em;
+}
+
+.site-footer.journal-footer a[b-iysa7z3inu] {
+  color: var(--journal-footer-accent);
+  font-weight: 600;
 }
 
 .site-footer a:focus-visible[b-iysa7z3inu] {

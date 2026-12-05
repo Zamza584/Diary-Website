@@ -538,10 +538,6 @@ C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\ek9eqmu8kj-{0}-kyitu4x8cy-kyitu4x8cy.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Debug\net10.0\Manuel\AppData\Local\Temp\dotnet\runfile-discovery\Diary-Website-740bab04f9e045a7447cb9a75a70cff5278bf0d19277ee9cdaa6ebd91a3e35c7\cache.staging.json
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\bin\Debug\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\NoteKeeping.sourcelink.json
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\NoteKeeping.pdb
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\xlqxadhaja-{0}-ysb464hu5o-ysb464hu5o.gz
-C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\osynb9spnz-{0}-ysb464hu5o-ysb464hu5o.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\cezaehsv3s-{0}-cntlmxnqw2-cntlmxnqw2.gz
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\appsettings.Development.json
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\appsettings.json
@@ -673,3 +669,14 @@ C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\runtimes
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\runtimes\win-arm64\native\e_sqlite3.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\runtimes\win-x64\native\e_sqlite3.dll
 C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\LegalValidation\runtimes\win-x86\native\e_sqlite3.dll
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\appsettings.Development.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\appsettings.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\Manuel\AppData\Local\Temp\dotnet\runfile-discovery\Diary-Website-740bab04f9e045a7447cb9a75a70cff5278bf0d19277ee9cdaa6ebd91a3e35c7\cache.staging.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.staticwebassets.runtime.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.staticwebassets.endpoints.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.exe
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.deps.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.runtimeconfig.json
+C:\Users\Jupiter\AppData\Local\Temp\NoteKeeping-title-toggle-check\NoteKeeping.dll
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\xlqxadhaja-{0}-j8f7ajbi1z-j8f7ajbi1z.gz
+C:\Users\Jupiter\Documents\web-projects\NoteKeeping\obj\Debug\net10.0\compressed\osynb9spnz-{0}-j8f7ajbi1z-j8f7ajbi1z.gz

@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
 @inject NavigationManager Navigation
+@inject NoteKeeping.ThemeService ThemeService
 
 <div class="page @(IsJournalPage ? "journal-home" : string.Empty)">
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -12,7 +14,8 @@
                 @Body
             </div>
         </main>
-        <footer class="site-footer">
+        <footer class="site-footer @(HasActiveJournalTheme ? "journal-footer" : string.Empty)"
+                style="@JournalFooterStyle">
             <span>&copy; @DateTime.UtcNow.Year Comfidiario</span>
             <nav aria-label="Legal and support">
                 <a href="/privacy">Privacy Policy</a>
@@ -34,6 +37,38 @@
 </div>
 
 @code {
+    private bool HasActiveJournalTheme =>
+        IsJournalPage && ThemeService.ActiveJournalTheme is not null;
+
+    private string JournalFooterStyle
+    {
+        get
+        {
+            var theme = ThemeService.ActiveJournalTheme;
+            if (theme is null)
+            {
+                return string.Empty;
+            }
+
+            return $"--journal-footer-background: {ThemeService.GetBgColor(theme)}; " +
+                   $"--journal-footer-foreground: {ThemeService.GetTextColor(theme)}; " +
+                   $"--journal-footer-accent: {ThemeService.GetAccentColor(theme)}; " +
+                   $"--journal-footer-shadow: {ThemeService.GetShadowColor(theme)};";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += HandleThemeChangedAsync;
+    }
+
+    private Task HandleThemeChangedAsync() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= HandleThemeChangedAsync;
+    }
+
     private bool IsJournalPage
     {
         get

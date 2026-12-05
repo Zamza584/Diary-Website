@@ -185,7 +185,7 @@
     position: absolute;
     top: 52px;
     right: 0;
-    width: 180px;
+    width: min(180px, calc(100vw - 32px));
     background-color: #1a293f;
     border-radius: 8px;
   }
@@ -198,6 +198,15 @@
     min-height: 0;
   }
 
+  .nav-item ::deep .nav-link {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
   .nav-more-menu {
     position: static;
     width: auto;
@@ -207,7 +216,15 @@
   }
 
   .nav-item ::deep .nav-profile-link {
-    margin: 18px auto 12px;
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+    margin: 10px auto 12px;
+  }
+
+  .nav-profile-icon {
+    width: 32px;
+    height: 32px;
   }
 }
 

@@ -6,6 +6,7 @@ namespace NoteKeeping
     {
         public string Theme { get; set; } = "default";
         public bool UseJournalTheme { get; set; } = true;
+        public string? ActiveJournalTheme { get; private set; }
 
         public string? LayoutValue { get; private set; }
         public event Func<Task>? OnThemeChanged;
@@ -18,6 +19,18 @@ namespace NoteKeeping
                 await OnThemeChanged.Invoke();
             }
         }
+
+        public async Task SetActiveJournalTheme(string? theme)
+        {
+            if (string.Equals(ActiveJournalTheme, theme, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            ActiveJournalTheme = theme;
+            await NotifyChange();
+        }
+
         public async Task SetLayoutValue(string value)
         {
             LayoutValue = value;
